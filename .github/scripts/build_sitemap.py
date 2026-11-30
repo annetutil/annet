@@ -13,7 +13,8 @@ NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 def build_sitemap(site_dir: Path) -> None:
     sources = sorted(
-        path for path in site_dir.glob("*/sitemap.xml")
+        path
+        for path in site_dir.glob("*/sitemap.xml")
         if path.parent.name == "main" or re.fullmatch(r"v\d+\.\d+\.\d+", path.parent.name)
     )
     if not sources:
