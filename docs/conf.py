@@ -15,6 +15,10 @@
 # sys.path.insert(0, os.path.abspath('.'))
 
 
+import os
+from pathlib import Path
+
+
 # -- Project information -----------------------------------------------------
 
 project = "annet"
@@ -32,11 +36,24 @@ extensions = [
     "sphinx_multiversion",
     "sphinx.ext.githubpages",
     "sphinx_llm.txt",
+    "sphinx_reredirects",
+    "sphinx_sitemap",
 ]
 autodoc_type_aliases: dict[str, str] = {}
 autodoc_typehints = "description"
 smv_tag_whitelist = "$^"
 smv_branch_whitelist = "main"
+
+redirects = {
+    "usage/tutorial": "https://annetutil.github.io/annet/lab/",
+}
+# Resolve against the shared configuration directory when building older tags.
+redirect_html_template_file = str(Path(__file__).parent / "_templates" / "redirect.html")
+llms_txt_exclude = list(redirects)
+
+html_baseurl = f"https://annetutil.github.io/annet/{os.environ.get('SPHINX_MULTIVERSION_NAME', 'main')}/"
+sitemap_url_scheme = "{link}"
+sitemap_excludes = ["search.html", "genindex.html", "py-modindex.html", *[f"{page}.html" for page in redirects]]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]

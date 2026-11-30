@@ -66,6 +66,8 @@ jobs:
             test -s "docs-build/$version/index.html"
             test -s "docs-build/$version/index.md"
             test -s "docs-build/$version/llms.txt"
+            test -s "docs-build/$version/sitemap.xml"
+            rm -f "docs-build/$version/usage/tutorial.md" "docs-build/$version/_sources/usage/tutorial.rst.txt"
           done
           {
             printf '# Annet\n\n## Documentation\n\n'
@@ -77,6 +79,8 @@ jobs:
         run: |
           test -s playground-build/index.html
           rsync -a --exclude='.git' --exclude='/main/' --exclude='/v[0-9]*/' --exclude='/llms.txt' playground-build/ docs-build/
+      - name: Build combined sitemap
+        run: python .github/scripts/build_sitemap.py docs-build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
