@@ -1,5 +1,6 @@
 name: Docs
 on:
+  workflow_dispatch:
   push:
     branches:
       - "main"
@@ -18,12 +19,34 @@ permissions:
 jobs:
   github_pages:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+      - name: Create Playground read token
+        id: playground-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PLAYGROUND_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PLAYGROUND_APP_PRIVATE_KEY }}
+          owner: annetutil
+          repositories: playground
+          permission-contents: read
+      - name: Download latest compiled playground release
+        env:
+          GH_TOKEN: ${{ steps.playground-token.outputs.token }}
+        run: |
+          playground_tag=$(gh release view --repo annetutil/playground --json tagName --jq .tagName)
+          printf 'Using Playground %s\n' "$playground_tag"
+          gh release download "$playground_tag" --repo annetutil/playground --pattern playground-dist.tar.gz --dir "$RUNNER_TEMP"
+          mkdir playground-build
+          tar -xzf "$RUNNER_TEMP/playground-dist.tar.gz" -C playground-build
+          test -s playground-build/index.html
       - name: Install python
         uses: actions/setup-python@v5
         with:
@@ -39,9 +62,24 @@ jobs:
             -D "smv_tag_whitelist=^($tag_pattern)$" \
             -D 'smv_branch_whitelist=^main$' \
             -D "smv_latest_version=$latest_tag"
-          cp docs/_templates/gh-pages-redirect.html docs-build/index.html
+          for version in main $release_tags; do
+            test -s "docs-build/$version/index.html"
+            test -s "docs-build/$version/index.md"
+            test -s "docs-build/$version/llms.txt"
+          done
+          {
+            printf '# Annet\n\n## Documentation\n\n'
+            for version in main $release_tags; do
+              printf -- '- [%s](%s/llms.txt)\n' "$version" "$version"
+            done
+          } > docs-build/llms.txt
+      - name: Assemble site
+        run: |
+          test -s playground-build/index.html
+          rsync -a --exclude='.git' --exclude='/main/' --exclude='/v[0-9]*/' --exclude='/llms.txt' playground-build/ docs-build/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: 'docs-build'
       - uses: actions/deploy-pages@v4
+        id: deployment

@@ -31,6 +31,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx_multiversion",
     "sphinx.ext.githubpages",
+    "sphinx_llm.txt",
 ]
 autodoc_type_aliases: dict[str, str] = {}
 autodoc_typehints = "description"
