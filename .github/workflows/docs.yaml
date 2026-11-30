@@ -32,7 +32,7 @@ jobs:
         id: playground-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ vars.PLAYGROUND_APP_CLIENT_ID }}
+          client-id: ${{ vars.PLAYGROUND_APP_CLIENT_ID || secrets.PLAYGROUND_APP_CLIENT_ID }}
           private-key: ${{ secrets.PLAYGROUND_APP_PRIVATE_KEY }}
           owner: annetutil
           repositories: playground
