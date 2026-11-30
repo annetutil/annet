@@ -10,13 +10,14 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
-# import os
-# import sys
+# # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
 
-import os
 from pathlib import Path
+
+from sphinx.application import Sphinx
+from sphinx.config import Config
 
 
 # -- Project information -----------------------------------------------------
@@ -51,7 +52,7 @@ redirects = {
 redirect_html_template_file = str(Path(__file__).parent / "_templates" / "redirect.html")
 llms_txt_exclude = list(redirects)
 
-html_baseurl = f"https://annetutil.github.io/annet/{os.environ.get('SPHINX_MULTIVERSION_NAME', 'main')}/"
+html_baseurl = "https://annetutil.github.io/annet/"
 sitemap_url_scheme = "{link}"
 sitemap_excludes = ["search.html", "genindex.html", "py-modindex.html", *[f"{page}.html" for page in redirects]]
 
@@ -86,3 +87,11 @@ html_favicon = "_static/favicon.ico"
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path: list[str] = []
+
+
+def configure_baseurl(app: Sphinx, config: Config) -> None:
+    config.html_baseurl = f"{config.html_baseurl}{config.smv_current_version or 'main'}/"
+
+
+def setup(app: Sphinx) -> None:
+    app.connect("config-inited", configure_baseurl)
