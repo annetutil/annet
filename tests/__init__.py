@@ -48,6 +48,7 @@ def make_hw_stub(vendor):
             "iosxr": "Cisco XR",
             "huawei": "Huawei",
             "huawei ce": "Huawei CE0000",
+            "huawei quidway": "Huawei S5700",
             "juniper": "Juniper",
             "routeros": "RouterOS",
             "airwlc": "Cisco AIR-CT5520-K9",
