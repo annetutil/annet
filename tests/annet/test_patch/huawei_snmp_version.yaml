@@ -1,0 +1,41 @@
+- name: Quidway V600
+  vendor: huawei quidway
+  soft: V600R024C00SPC500
+  before: |
+    snmp-agent sys-info version v2c v3
+  after: |
+    snmp-agent sys-info version v3
+  patch: |
+    system-view
+    snmp-agent sys-info version all disable
+    snmp-agent sys-info version v3
+    q
+    save
+
+- name: Quidway V200
+  vendor: huawei quidway
+  soft: V200R022C00SPC500
+  before: |
+    snmp-agent sys-info version v2c v3
+  after: |
+    snmp-agent sys-info version v3
+  patch: |
+    system-view
+    snmp-agent sys-info version v3
+    q
+    save
+
+- name: CE
+  vendor: huawei ce
+  soft: V300R022C00SPC200
+  before: |
+    snmp-agent sys-info version v2c v3
+  after: |
+    snmp-agent sys-info version v3
+  patch: |
+    system-view
+    snmp-agent sys-info version all disable
+    snmp-agent sys-info version v3
+    commit
+    q
+    save
