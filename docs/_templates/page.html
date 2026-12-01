@@ -1,5 +1,6 @@
 {% extends "!page.html" %}
 {% block body %}
+{% include "metrika.html" %}
 {% if current_version and latest_version and current_version != latest_version %}
 <p>
   <strong>
