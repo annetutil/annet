@@ -52,7 +52,7 @@ ip dhcp relay address *
 ipv6 dhcp relay address *
 ip route ~
 ipv6 route ~
-interface */vlan1\.[0-9\/]+$/    %diff_logic=annet.rulebook.b4com.iface.diff
+interface */vlan[0-9]+\.[0-9\/]+$/    %diff_logic=annet.rulebook.b4com.iface.diff
     description
     ip vrf forwarding *
     ip address *
@@ -67,6 +67,28 @@ interface */vlan1\.[0-9\/]+$/    %diff_logic=annet.rulebook.b4com.iface.diff
         ~ %global                 %logic=annet.rulebook.b4com.iface.lldp
         !dcbx *
         !exit
+interface */(?:lo\.[0-9A-Za-z_]+|loopback[0-9]+|irb[0-9]+)$/    %diff_logic=annet.rulebook.b4com.iface.diff
+    description
+    ip vrf forwarding *
+    ip address *
+    ip dhcp
+    ipv6 address *
+    ipv6 nd *
+    ipv6 dhcp relay *
+    mtu
+    sflow *                       %logic=annet.rulebook.b4com.iface.sflow
+    shutdown
+interface lo     %logic=annet.rulebook.common.permanent %diff_logic=annet.rulebook.b4com.iface.diff
+    description
+    ip vrf forwarding *
+    ip address *
+    ip dhcp
+    ipv6 address *
+    ipv6 nd *
+    ipv6 dhcp relay *
+    mtu
+    sflow *                       %logic=annet.rulebook.b4com.iface.sflow
+    shutdown
 interface */(ce|xe|po|eth(-0-)?)[0-9\/]+$/     %logic=annet.rulebook.common.permanent %diff_logic=annet.rulebook.b4com.iface.diff
     description
     ip vrf forwarding *
@@ -82,6 +104,26 @@ interface */(ce|xe|po|eth(-0-)?)[0-9\/]+$/     %logic=annet.rulebook.common.perm
         ~ %global                 %logic=annet.rulebook.b4com.iface.lldp
         !dcbx *
         !exit
+# Subinterfaces can be deleted, so they are not permanent.
+interface */(?:ce|xe|po)[0-9\/]+(?:\.[0-9]+)+$/    %diff_logic=annet.rulebook.b4com.iface.diff
+    description
+    ip vrf forwarding *
+    ip address *
+    ip dhcp
+    ipv6 address *
+    ipv6 nd *
+    ipv6 dhcp relay *
+    mtu
+    sflow *                       %logic=annet.rulebook.b4com.iface.sflow
+    shutdown
+    lldp-agent
+        ~ %global                 %logic=annet.rulebook.b4com.iface.lldp
+        !dcbx *
+        !exit
+interface */(?:ce|xe|po)[0-9\/]+(?:\.[0-9]+)+/ switchport    %diff_logic=annet.rulebook.b4com.iface.diff
+    description
+    mtu
+    shutdown
 router bgp *
     bgp ~
     max-paths ebgp
@@ -95,3 +137,6 @@ router bgp *
 line ~
     exec-timeout
     ~                             %global
+
+~   %global
+no ~    %global
