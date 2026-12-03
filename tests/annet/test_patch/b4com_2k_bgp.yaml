@@ -1,0 +1,1025 @@
+- name: 2100_add_redistribute_connected
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 64512
+     address-family ipv6
+  after: |
+    router bgp 64512
+     address-family ipv6
+      redistribute connected route-map TEST_REDISTRIBUTE
+  patch: |
+    conf t
+    router bgp 64512
+      address-family ipv6
+        redistribute connected route-map TEST_REDISTRIBUTE
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_redistribute_connected
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 64512
+     address-family ipv6
+      redistribute connected route-map TEST_REDISTRIBUTE
+  after: |
+    router bgp 64512
+     address-family ipv6
+  patch: |
+    conf t
+    router bgp 64512
+      address-family ipv6
+        no redistribute connected route-map TEST_REDISTRIBUTE
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100 delete adv interval
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 65512
+      neighbor 2001:db8:1::1 remote-as 64512
+      neighbor 2001:db8:1::1 advertisement-interval 0
+  after: |
+    router bgp 65512
+      neighbor 2001:db8:1::1 remote-as 64512
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:1::1 advertisement-interval
+      exit
+    end
+    write
+
+- name: 2148P delete peers from group drops AF options with the peers
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200001001
+      neighbor TEST_GROUP_B peer-group
+      neighbor TEST_GROUP_B remote-as 4200001002
+      neighbor 2001:db8:31:1::5 peer-group TEST_GROUP_B
+      neighbor 2001:db8:31:1::5 description TEST_PEER_1
+      neighbor 2001:db8:31:1::8 peer-group TEST_GROUP_B
+      neighbor 2001:db8:31:1::8 description TEST_PEER_2
+      neighbor 2001:db8:31:1::9 remote-as 4200001005
+      neighbor 2001:db8:31:1::9 description TEST_PEER_3
+      neighbor 2001:db8:31:1::a remote-as 4200001006
+      neighbor 2001:db8:31:1::a description TEST_PEER_4
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_B activate
+        neighbor 2001:db8:31:1::5 activate
+        neighbor 2001:db8:31:1::8 activate
+        exit-address-family
+  after: |
+    router bgp 4200001001
+      neighbor TEST_GROUP_B peer-group
+      neighbor TEST_GROUP_B remote-as 4200001002
+      neighbor 2001:db8:31:1::9 remote-as 4200001005
+      neighbor 2001:db8:31:1::a remote-as 4200001006
+      neighbor 2001:db8:31:1::a description TEST_PEER_5
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_B activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200001001
+      no neighbor 2001:db8:31:1::9 description
+      no neighbor 2001:db8:31:1::5 peer-group
+      no neighbor 2001:db8:31:1::8 peer-group
+      neighbor 2001:db8:31:1::a description TEST_PEER_5
+      exit
+    end
+    write
+
+- name: 2100_add_bgp
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp log-neighbor-changes
+      bgp bestpath as-path ignore
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      address-family ipv6
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_bgp
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+  patch: |
+    conf t
+    no router bgp 4200000000
+    end
+    write
+
+- name: 2100_change_bgp
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000099
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    no router bgp 4200000000
+    router bgp 4200000099
+      bgp router-id 192.0.2.13
+      bgp log-neighbor-changes
+      bgp bestpath as-path ignore
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      address-family ipv6
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_add_bgp_global_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     max-paths ebgp 64
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      network 2001:db8:99::/64 route-map RM_NAME
+      network 2001:db8:11::/64
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      max-paths ebgp 64
+      bgp log-neighbor-changes
+      bgp bestpath as-path ignore
+      address-family ipv6
+        network 2001:db8:99::/64 route-map RM_NAME
+        network 2001:db8:11::/64
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_bgp_global_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     max-paths ebgp 64
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      network 2001:db8:99::/64 route-map RM_NAME
+      network 2001:db8:11::/64
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no bgp log-neighbor-changes
+      no bgp bestpath as-path ignore
+      no max-paths ebgp
+      address-family ipv6
+        no network 2001:db8:99::/64
+        no network 2001:db8:11::/64
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_change_bgp_global_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     max-paths ebgp 64
+     address-family ipv6
+      network 2001:db8:99::/64 route-map RM_NAME
+      network 2001:db8:11::/64
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.99
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     max-paths ebgp 32
+     address-family ipv6
+      network 2001:db8:99::/64 route-map RM_NAME2
+      network 2001:db8:11::/64
+  patch: |
+    conf t
+    router bgp 4200000000
+      max-paths ebgp 32
+      bgp router-id 192.0.2.99
+      address-family ipv6
+        network 2001:db8:99::/64 route-map RM_NAME2
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_address_family
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      network 2001:db8:10::/64
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     neighbor 2001:db8::2 remote-as 4200000002
+  patch: |
+    conf t
+    router bgp 4200000000
+      no address-family ipv6
+      exit
+    end
+    write
+
+- name: 2100_add_groups_peers_standalone
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp log-neighbor-changes
+      bgp bestpath as-path ignore
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME advertisement-interval 0
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      address-family ipv6
+        neighbor GROUP_NAME route-map RM_NAME in
+        neighbor 2001:db8::1 activate
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_add_no_asn_group_per_peer_remote_as
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp log-neighbor-changes
+      bgp bestpath as-path ignore
+      neighbor TEST_GROUP_B peer-group
+      neighbor TEST_GROUP_B advertisement-interval 0
+      neighbor 2001:db8::5 remote-as 4200001002
+      neighbor 2001:db8::8 remote-as 4200001004
+      neighbor 2001:db8::5 peer-group TEST_GROUP_B
+      neighbor 2001:db8::8 peer-group TEST_GROUP_B
+      neighbor 2001:db8::5 description TEST_PEER_1
+      neighbor 2001:db8::8 description TEST_PEER_2
+      address-family ipv6
+        neighbor 2001:db8::5 activate
+        neighbor 2001:db8::8 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_delete_group_with_all_his_peers
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor GROUP_NAME remote-as 4200000010
+      no neighbor GROUP_NAME peer-group
+      exit
+    end
+    write
+
+- name: 2100_delete_peer_from_group
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER1
+     neighbor 2001:db8::3 peer-group GROUP_NAME
+     neighbor 2001:db8::3 description PEER3
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+      neighbor 2001:db8::3 activate
+  after: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER1
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::3 peer-group
+      exit
+    end
+    write
+
+- name: 2100_delete_peer_from_no_asn_group
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     address-family ipv6
+      neighbor 2001:db8::5 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::8 remote-as 4200001004
+      exit
+    end
+    write
+
+- name: 2100_delete_standalone_peer
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     address-family ipv6
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 description
+      no neighbor 2001:db8::2 remote-as 4200000002
+      exit
+    end
+    write
+
+- name: 2100_change_asn_for_group_with_peers
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER1
+     neighbor 2001:db8::3 peer-group GROUP_NAME
+     neighbor 2001:db8::3 description PEER3
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+      neighbor 2001:db8::3 activate
+  after: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000019
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     neighbor 2001:db8::1 description PEER1
+     neighbor 2001:db8::3 peer-group GROUP_NAME
+     neighbor 2001:db8::3 description PEER3
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+      neighbor 2001:db8::3 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor GROUP_NAME remote-as 4200000019
+      exit
+    end
+    write
+
+- name: 2100_change_asn_for_peer_in_no_asn_group
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  after: |
+    router bgp 4200000000
+     bgp router-id 192.0.2.13
+     bgp log-neighbor-changes
+     bgp bestpath as-path ignore
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001003
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::5 remote-as 4200001002
+      neighbor 2001:db8::5 remote-as 4200001003
+      exit
+    end
+    write
+
+- name: 2100_change_asn_for_standalone_peer
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000009
+     neighbor 2001:db8::2 description STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 remote-as 4200000009
+      exit
+    end
+    write
+
+- name: 2100_add_peer_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  after: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     neighbor 2001:db8::2 shutdown
+     neighbor 2001:db8::2 update-source ce10
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+      neighbor 2001:db8::2 route-map RM_NAME in
+      neighbor 2001:db8::2 route-map RM_NAME out
+      neighbor 2001:db8::2 send-community both
+      neighbor 2001:db8::2 soft-reconfiguration inbound
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce10
+      address-family ipv6
+        neighbor 2001:db8::2 route-map RM_NAME in
+        neighbor 2001:db8::2 route-map RM_NAME out
+        neighbor 2001:db8::2 send-community both
+        neighbor 2001:db8::2 soft-reconfiguration inbound
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_peer_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     neighbor 2001:db8::2 shutdown
+     neighbor 2001:db8::2 update-source ce10
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+      neighbor 2001:db8::2 route-map RM_NAME in
+      neighbor 2001:db8::2 route-map RM_NAME out
+      neighbor 2001:db8::2 send-community both
+      neighbor 2001:db8::2 soft-reconfiguration inbound
+  after: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 description
+      no neighbor 2001:db8::2 advertisement-interval
+      no neighbor 2001:db8::2 shutdown
+      no neighbor 2001:db8::2 update-source
+      address-family ipv6
+        no neighbor 2001:db8::2 route-map RM_NAME in
+        no neighbor 2001:db8::2 route-map RM_NAME out
+        no neighbor 2001:db8::2 send-community both
+        no neighbor 2001:db8::2 soft-reconfiguration inbound
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_change_peer_options
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+     neighbor 2001:db8::2 advertisement-interval 0
+     neighbor 2001:db8::2 shutdown
+     neighbor 2001:db8::2 update-source ce10
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+      neighbor 2001:db8::2 route-map RM_NAME in
+      neighbor 2001:db8::2 route-map RM_NAME out
+      neighbor 2001:db8::2 send-community both
+      neighbor 2001:db8::2 soft-reconfiguration inbound
+  after: |
+    router bgp 4200000000
+     neighbor 2001:db8::2 remote-as 4200000002
+     neighbor 2001:db8::2 description NAME_STANDALONE_PEER2
+     neighbor 2001:db8::2 advertisement-interval 10
+     neighbor 2001:db8::2 shutdown
+     neighbor 2001:db8::2 update-source ce19
+     address-family ipv6
+      neighbor 2001:db8::2 activate
+      neighbor 2001:db8::2 route-map RM_NAME2 in
+      neighbor 2001:db8::2 route-map RM_NAME2 out
+      neighbor 2001:db8::2 send-community both
+      neighbor 2001:db8::2 soft-reconfiguration inbound
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER2
+      neighbor 2001:db8::2 advertisement-interval 10
+      neighbor 2001:db8::2 update-source ce19
+      address-family ipv6
+        neighbor 2001:db8::2 route-map RM_NAME2 in
+        neighbor 2001:db8::2 route-map RM_NAME2 out
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_move_last_peers_to_another_group
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200001009
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200001007
+     neighbor GROUP_NAME advertisement-interval 0
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME
+     neighbor 2001:db8:1::1 description TEST_SPINE_1
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME
+     neighbor 2001:db8:2::1 description TEST_SPINE_2
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8:1::1 activate
+      neighbor 2001:db8:2::1 activate
+  after: |
+    router bgp 4200001009
+     neighbor GROUP_NAME_2 peer-group
+     neighbor GROUP_NAME_2 remote-as 4200001008
+     neighbor GROUP_NAME_2 advertisement-interval 0
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME_2
+     neighbor 2001:db8:1::1 description TEST_SPINE_1
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+     neighbor 2001:db8:2::1 description TEST_SPINE_2
+     address-family ipv6
+      neighbor GROUP_NAME_2 route-map RM_NAME in
+      neighbor 2001:db8:1::1 activate
+      neighbor 2001:db8:2::1 activate
+  patch: |
+    conf t
+    router bgp 4200001009
+      no neighbor GROUP_NAME remote-as 4200001007
+      no neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME_2 peer-group
+      neighbor GROUP_NAME_2 remote-as 4200001008
+      neighbor GROUP_NAME_2 advertisement-interval 0
+      neighbor 2001:db8:1::1 peer-group GROUP_NAME_2
+      neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6
+        neighbor GROUP_NAME_2 route-map RM_NAME in
+        neighbor 2001:db8:1::1 activate
+        neighbor 2001:db8:2::1 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_detach_peers_without_reassignment
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 65512
+     neighbor GROUP peer-group
+     neighbor GROUP remote-as 65001
+     neighbor 2001:db8::1 peer-group GROUP
+     neighbor 2001:db8::2 peer-group GROUP
+  after: |
+    router bgp 65512
+     neighbor GROUP peer-group
+     neighbor GROUP remote-as 65001
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8::1 peer-group
+      no neighbor 2001:db8::2 peer-group
+      exit
+    end
+    write
+
+- name: 2100_move_one_peer_while_group_remains
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 65512
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200001007
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME
+  after: |
+    router bgp 65512
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200001007
+     neighbor GROUP_NAME_2 peer-group
+     neighbor GROUP_NAME_2 remote-as 4200001008
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:2::1 peer-group
+      neighbor GROUP_NAME_2 peer-group
+      neighbor GROUP_NAME_2 remote-as 4200001008
+      neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+      exit
+    end
+    write
+
+- name: 2100_move_many_peers_to_another_group
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 65512
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200001007
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME
+     neighbor 2001:db8:3::1 peer-group GROUP_NAME
+     neighbor 2001:db8:4::1 peer-group GROUP_NAME
+  after: |
+    router bgp 65512
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200001007
+     neighbor GROUP_NAME_2 peer-group
+     neighbor GROUP_NAME_2 remote-as 4200001008
+     neighbor 2001:db8:1::1 peer-group GROUP_NAME_2
+     neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+     neighbor 2001:db8:3::1 peer-group GROUP_NAME_2
+     neighbor 2001:db8:4::1 peer-group GROUP_NAME
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:1::1 peer-group
+      no neighbor 2001:db8:2::1 peer-group
+      no neighbor 2001:db8:3::1 peer-group
+      neighbor GROUP_NAME_2 peer-group
+      neighbor GROUP_NAME_2 remote-as 4200001008
+      neighbor 2001:db8:1::1 peer-group GROUP_NAME_2
+      neighbor 2001:db8:2::1 peer-group GROUP_NAME_2
+      neighbor 2001:db8:3::1 peer-group GROUP_NAME_2
+      exit
+    end
+    write
+
+- name: 2100_change_group_af_route_map
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME in
+      neighbor 2001:db8::1 activate
+  after: |
+    router bgp 4200000000
+     neighbor GROUP_NAME peer-group
+     neighbor GROUP_NAME remote-as 4200000010
+     neighbor 2001:db8::1 peer-group GROUP_NAME
+     address-family ipv6
+      neighbor GROUP_NAME route-map RM_NAME2 in
+      neighbor 2001:db8::1 activate
+  patch: |
+    conf t
+    router bgp 4200000000
+      address-family ipv6
+        neighbor GROUP_NAME route-map RM_NAME2 in
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_move_peer_between_no_asn_groups
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200001001
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_B
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor TEST_GROUP_B activate
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  after: |
+    router bgp 4200001001
+     neighbor TEST_GROUP_B peer-group
+     neighbor TEST_GROUP_B advertisement-interval 0
+     neighbor TEST_GROUP_A peer-group
+     neighbor TEST_GROUP_A advertisement-interval 0
+     neighbor 2001:db8::5 remote-as 4200001002
+     neighbor 2001:db8::5 peer-group TEST_GROUP_A
+     neighbor 2001:db8::5 description TEST_PEER_1
+     neighbor 2001:db8::8 remote-as 4200001004
+     neighbor 2001:db8::8 peer-group TEST_GROUP_B
+     neighbor 2001:db8::8 description TEST_PEER_2
+     address-family ipv6
+      neighbor TEST_GROUP_B activate
+      neighbor TEST_GROUP_A activate
+      neighbor 2001:db8::5 activate
+      neighbor 2001:db8::8 activate
+  patch: |
+    conf t
+    router bgp 4200001001
+      no neighbor 2001:db8::5 peer-group
+      neighbor TEST_GROUP_A peer-group
+      neighbor TEST_GROUP_A advertisement-interval 0
+      neighbor 2001:db8::5 remote-as 4200001002
+      neighbor 2001:db8::5 peer-group TEST_GROUP_A
+      neighbor 2001:db8::5 description TEST_PEER_1
+      address-family ipv6
+        neighbor TEST_GROUP_A activate
+        neighbor 2001:db8::5 activate
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_add_network
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200001001
+      address-family ipv4
+        network 198.51.100.0 mask 255.255.255.0
+        network 203.0.113.224 mask 255.255.255.224
+        network 192.0.2.0 mask 255.255.255.224
+  after: |
+    router bgp 4200001001
+      address-family ipv4
+        network 198.51.100.0 mask 255.255.255.0
+        network 203.0.113.224 mask 255.255.255.224
+        network 192.0.2.0 mask 255.255.255.224
+        network 192.0.2.1 mask 255.255.255.255
+  patch: |
+    conf t
+    router bgp 4200001001
+      address-family ipv4
+        network 192.0.2.1 mask 255.255.255.255
+        exit-address-family
+      exit
+    end
+    write
+
+- name: 2100_del_network
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    router bgp 4200001001
+      address-family ipv4
+        network 198.51.100.0 mask 255.255.255.0
+        network 203.0.113.224 mask 255.255.255.224
+        network 192.0.2.0 mask 255.255.255.224
+        network 192.0.2.1 mask 255.255.255.255
+  after: |
+    router bgp 4200001001
+      address-family ipv4
+        network 198.51.100.0 mask 255.255.255.0
+        network 203.0.113.224 mask 255.255.255.224
+        network 192.0.2.0 mask 255.255.255.224
+  patch: |
+    conf t
+    router bgp 4200001001
+      address-family ipv4
+        no network 192.0.2.1 mask 255.255.255.255
+        exit-address-family
+      exit
+    end
+    write

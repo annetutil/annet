@@ -1,0 +1,167 @@
+- name: 2148P_syslog_adding
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    logging level module notice
+    logging server enable
+    logging server severity debug
+    logging server address 192.0.2.5 dest-port 514
+    logging server address 2001:db8::5 dest-port 514
+  patch: |
+    conf t
+    logging level module notice
+    logging server address 192.0.2.5 dest-port 514
+    logging server address 2001:db8::5 dest-port 514
+    logging server enable
+    logging server severity debug
+    end
+    write
+
+- name: 2148P_syslog_removing
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    logging level module notice
+    logging server enable
+    logging server severity debug
+    logging server address 192.0.2.5 dest-port 514
+    logging server address 2001:db8::5 dest-port 514
+  after: |
+  patch: |
+    conf t
+    no logging level module
+    no logging server address 192.0.2.5
+    no logging server address 2001:db8::5
+    no logging server enable
+    no logging server severity
+    end
+    write
+
+- name: 2148P_syslog_change
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    logging level module notice
+    logging server enable
+    logging server severity debug
+    logging server address 192.0.2.5 dest-port 514
+    logging server address 2001:db8::5 dest-port 514
+  after: |
+    logging level module notice
+    logging server enable
+    logging server severity debug
+    logging server address 192.0.2.5 dest-port 555
+    logging server address 2001:db8::5 dest-port 514
+  patch: |
+    conf t
+    logging server address 192.0.2.5 dest-port 555
+    end
+    write
+
+- name: 4100_syslog_adding_vrf
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+  after: |
+    logging console disable
+    logging monitor 4
+    logging cli
+    logging timestamp seconds
+    logging logfile log 5 size 41943040
+    logging level hostp 4
+    logging level bgp 5
+    logging level cml 3
+    logging level cmm 3
+    logging level all 5
+    logging remote server 192.0.2.5 4 port 514 vrf mgmt
+    logging remote server 2001:db8::5 5 port 514 vrf mgmt
+  patch: |
+    conf t
+    logging console disable
+    logging monitor 4
+    logging cli
+    logging timestamp seconds
+    logging level hostp 4
+    logging level bgp 5
+    logging level cml 3
+    logging level cmm 3
+    logging level all 5
+    logging logfile log 5 size 41943040
+    logging remote server 192.0.2.5 4 port 514 vrf mgmt
+    logging remote server 2001:db8::5 5 port 514 vrf mgmt
+    commit
+    end
+    write
+
+- name: 4100_syslog_removing_vrf
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    logging console disable
+    logging monitor 4
+    logging cli
+    logging timestamp seconds
+    logging logfile log 5 size 41943040
+    logging level hostp 4
+    logging level bgp 5
+    logging level cml 3
+    logging level cmm 3
+    logging level all 5
+    logging remote server 192.0.2.5 4 port 514 vrf mgmt
+    logging remote server 2001:db8::5 5 port 514 vrf mgmt
+  after: |
+  patch: |
+    conf t
+    no logging console
+    no logging monitor
+    no logging cli
+    no logging timestamp
+    no logging level hostp
+    no logging level bgp
+    no logging level cml
+    no logging level cmm
+    no logging level all
+    no logging logfile log
+    no logging remote server 192.0.2.5 vrf mgmt
+    no logging remote server 2001:db8::5 vrf mgmt
+    commit
+    end
+    write
+
+- name: 4100_syslog_change
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    logging console disable
+    logging monitor 4
+    logging cli
+    logging timestamp seconds
+    logging logfile log 5 size 41943040
+    logging level hostp 4
+    logging level bgp 5
+    logging level cml 3
+    logging level cmm 3
+    logging level all 5
+    logging remote server 192.0.2.5 4 port 514 vrf mgmt
+    logging remote server 2001:db8::5 5 port 514 vrf mgmt
+  after: |
+    logging console disable
+    logging monitor 4
+    logging cli
+    logging timestamp seconds
+    logging logfile log 5 size 41943040
+    logging level hostp 4
+    logging level bgp 5
+    logging level cml 3
+    logging level cmm 3
+    logging level all 5
+    logging remote server 192.0.2.5 5 port 514 vrf mgmt
+    logging remote server 2001:db8::5 5 port 514 vrf mgmt
+  patch: |
+    conf t
+    no logging remote server 192.0.2.5 vrf mgmt
+    logging remote server 192.0.2.5 5 port 514 vrf mgmt
+    commit
+    end
+    write

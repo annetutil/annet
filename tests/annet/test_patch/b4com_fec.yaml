@@ -1,0 +1,51 @@
+- name: 4100_fec_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce29
+  after: |
+    interface ce29
+      fec on cl91
+  patch: |
+    conf t
+    interface ce29
+      fec on cl91
+      exit
+    commit
+    end
+    write
+
+- name: 4100_fec_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce29
+      fec on cl91
+  after: |
+    interface ce29
+  patch: |
+    conf t
+    interface ce29
+      no fec
+      exit
+    commit
+    end
+    write
+
+- name: 4100_fec_change
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce29
+      fec on
+  after: |
+    interface ce29
+      fec on cl91
+  patch: |
+    conf t
+    interface ce29
+      fec on cl91
+      exit
+    commit
+    end
+    write

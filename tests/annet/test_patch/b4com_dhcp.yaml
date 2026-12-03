@@ -1,0 +1,91 @@
+- name: 2100_service_dhcp_disabled_to_enabled
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  diff: |
+    - service dhcp disable
+    + service dhcp enable
+  patch: |
+    conf t
+    service dhcp enable
+    end
+    write
+
+- name: 2100_service_dhcp_enabled_to_disabled
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  diff: |
+    - service dhcp enable
+    + service dhcp disable
+  patch: |
+    conf t
+    service dhcp disable
+    end
+    write
+
+- name: 2100_service_dhcp_add_disabled
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  diff: |
+    + service dhcp disable
+  patch: |
+    conf t
+    service dhcp disable
+    end
+    write
+
+- name: 2100_enable_dhcp_relay
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  diff: |
+    + dhcp server
+    + dhcp-server 1 192.0.2.10
+    + service dhcp enable
+    + dhcp relay
+    interface vlan101
+      + dhcp relay information trusted
+      + dhcp-server 1
+      + ipv6 nd reachable-time 600
+      + ipv6 nd ns-interval 2000
+  patch: |
+    conf t
+    service dhcp enable
+    dhcp server
+    dhcp-server 1 192.0.2.10
+    dhcp relay
+    interface vlan101
+      ipv6 nd reachable-time 600
+      ipv6 nd ns-interval 2000
+      dhcp relay information trusted
+      dhcp-server 1
+      exit
+    end
+    write
+
+- name: 2100_disable_dhcp_relay
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  diff: |
+    - service dhcp enable
+    - dhcp server
+    - dhcp-server 1 192.0.2.10
+    - service dhcp enable
+    - dhcp relay
+    interface vlan101
+      - dhcp relay information trusted
+      - dhcp-server 1
+      - ipv6 nd reachable-time 600
+      - ipv6 nd ns-interval 2000
+  patch: |
+    conf t
+    service dhcp disable
+    no dhcp server
+    no dhcp-server 1 192.0.2.10
+    no dhcp relay
+    interface vlan101
+      no dhcp relay information trusted
+      no ipv6 nd reachable-time
+      no ipv6 nd ns-interval
+      no dhcp-server
+      exit
+    end
+    write

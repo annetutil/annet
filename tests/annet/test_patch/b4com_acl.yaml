@@ -1,0 +1,112 @@
+- name: 2100_add_acl
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: ""
+  after: |
+    ipv6 access-list TEST_ACL extend
+      5 permit icmp any any
+      10 permit tcp any any established
+      15 permit tcp any any match-all ack
+      20 permit any 2001:db8:26:c00::/54 any
+      25 permit any 2001:db8:28:c00::/54 any
+      30 permit udp 2001:db8:26::/54 any dst-port eq 623
+      35 permit udp 2001:db8:29:5800::/54 any dst-port eq 623
+      40 permit tcp 2001:db8:33::/48 any dst-port eq 2198
+      45 permit tcp 2001:db8:33::/48 any dst-port eq 5900
+      50 permit udp 2001:db8:33::/48 any dst-port eq 623
+      55 permit tcp 2001:db8:33::/48 any dst-port eq 8082
+      60 permit any 2001:db8:33::/48 any
+      65 permit tcp host 2001:db8:100:300::2f any
+      666 deny any any any
+  patch: |
+    conf t
+    ipv6 access-list TEST_ACL extend
+      5 permit icmp any any
+      10 permit tcp any any established
+      15 permit tcp any any match-all ack
+      20 permit any 2001:db8:26:c00::/54 any
+      25 permit any 2001:db8:28:c00::/54 any
+      30 permit udp 2001:db8:26::/54 any dst-port eq 623
+      35 permit udp 2001:db8:29:5800::/54 any dst-port eq 623
+      40 permit tcp 2001:db8:33::/48 any dst-port eq 2198
+      45 permit tcp 2001:db8:33::/48 any dst-port eq 5900
+      50 permit udp 2001:db8:33::/48 any dst-port eq 623
+      55 permit tcp 2001:db8:33::/48 any dst-port eq 8082
+      60 permit any 2001:db8:33::/48 any
+      65 permit tcp host 2001:db8:100:300::2f any
+      666 deny any any any
+      exit
+    end
+    write
+
+- name: 2100_del_acl
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    ipv6 access-list TEST_ACL extend
+      5 permit icmp any any
+      10 permit tcp any any established
+      15 permit tcp any any match-all ack
+      20 permit any 2001:db8:26:c00::/54 any
+      25 permit any 2001:db8:28:c00::/54 any
+      30 permit udp 2001:db8:26::/54 any dst-port eq 623
+      35 permit udp 2001:db8:29:5800::/54 any dst-port eq 623
+      40 permit tcp 2001:db8:33::/48 any dst-port eq 2198
+      45 permit tcp 2001:db8:33::/48 any dst-port eq 5900
+      50 permit udp 2001:db8:33::/48 any dst-port eq 623
+      55 permit tcp 2001:db8:33::/48 any dst-port eq 8082
+      60 permit any 2001:db8:33::/48 any
+      65 permit tcp host 2001:db8:100:300::2f any
+      666 deny any any any
+  after: ""
+  patch: |
+    conf t
+    no ipv6 access-list TEST_ACL extend
+    end
+    write
+
+- name: 2100_modify_acl
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    ipv6 access-list TEST_ACL extend
+      5 permit icmp any any
+      10 permit tcp any any established
+      15 permit tcp any any match-all ack
+      20 permit any 2001:db8:26:c00::/54 any
+      25 permit any 2001:db8:28:c00::/54 any
+      30 permit udp 2001:db8:26::/54 any dst-port eq 623
+      35 permit udp 2001:db8:29:5800::/54 any dst-port eq 623
+      40 permit tcp 2001:db8:33::/48 any dst-port eq 2198
+      45 permit tcp 2001:db8:33::/48 any dst-port eq 5900
+      50 permit udp 2001:db8:33::/48 any dst-port eq 623
+      55 permit tcp 2001:db8:33::/48 any dst-port eq 8082
+      60 permit any 2001:db8:33::/48 any
+      65 permit tcp host 2001:db8:100:300::2f any
+      666 deny any any any
+  after: |
+    ipv6 access-list TEST_ACL extend
+      5 permit icmp any any
+      10 permit tcp any any established
+      15 permit tcp any any match-all ack
+      20 permit any 2001:db8:26:c00::/54 any
+      25 permit any 2001:db8:28:c00::/54 any
+      30 permit udp 2001:db8:26::/54 any dst-port eq 623
+      35 permit udp 2001:db8:29:5800::/54 any dst-port eq 623
+      40 permit udp 2001:db8:29:5800::/54 any dst-port eq 123
+      45 permit tcp 2001:db8:33::/48 any dst-port eq 5900
+      50 permit udp 2001:db8:33::/48 any dst-port eq 623
+      55 permit tcp 2001:db8:33::/48 any dst-port eq 8082
+      60 permit tcp host 2001:db8:100:300::2f any
+      666 deny any any any
+  patch: |
+    conf t
+    ipv6 access-list TEST_ACL extend
+      no sequence-num 40
+      no sequence-num 60
+      no sequence-num 65
+      40 permit udp 2001:db8:29:5800::/54 any dst-port eq 123
+      60 permit tcp host 2001:db8:100:300::2f any
+      exit
+    end
+    write

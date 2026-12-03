@@ -1,0 +1,683 @@
+- name: add subinterface keeping existing vlan interface
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface vlan.321
+      description existing vlan
+      ip address 198.51.100.2/30
+      mtu 9216
+  after: |
+    interface vlan.321
+      description existing vlan
+      ip address 198.51.100.2/30
+      mtu 9216
+    interface ce30.123
+      encapsulation dot1q 123
+      description test
+      ip address 192.0.2.2/30
+      mtu 9216
+  patch: |
+    conf t
+    interface ce30.123
+      encapsulation dot1q 123
+      description test
+      ip address 192.0.2.2/30
+      mtu 9216
+      exit
+    commit
+    end
+    write
+
+- name: del subinterface 
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface vlan.321
+      description existing vlan
+      ip address 198.51.100.2/30
+      mtu 9216
+    interface ce30.123
+      encapsulation dot1q 123
+      description test
+      ip address 192.0.2.2/30
+      mtu 9216
+    interface ce30
+      description phy
+      mtu 9216
+  after: |
+    interface vlan.321
+      description existing vlan
+      ip address 198.51.100.2/30
+      mtu 9216
+    interface ce30
+      description phy
+      mtu 9216
+  patch: |
+    conf t
+    no interface ce30.123
+    commit
+    end
+    write
+
+- name: swap vrf 4k
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10.10
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_B
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 9000
+  after: |
+    interface ce10.10
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_A
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 9000
+  patch: |
+    conf t
+    interface ce10.10
+      no ip vrf forwarding TEST_VRF_B
+      commit
+      ip vrf forwarding TEST_VRF_A
+      commit
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+- name: add vrf 4k
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface vlan1.101
+      description DESCRIPTION
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 9000
+  after: |
+    interface vlan1.101
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_A
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 9000
+  patch: |
+    conf t
+    interface vlan1.101
+      ip vrf forwarding TEST_VRF_A
+      commit
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+
+- name: del vrf 4k
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_B
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+  after: |
+    interface ce10
+      description DESCRIPTION
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+  patch: |
+    conf t
+    interface ce10
+      no ip vrf forwarding TEST_VRF_B
+      commit
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+- name: swap vrf 2k
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface vlan99
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_B
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      mtu 1500
+  after: |
+    interface vlan99
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_A
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      mtu 1500
+  patch: |
+    conf t
+    interface vlan99
+      no ip vrf forwarding
+      ip vrf forwarding TEST_VRF_A
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    end
+    write
+
+- name: swap vrf remove/add some IPs
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10.10
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_B
+      ip address 192.0.2.1/24
+      ip address 203.0.113.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 1500
+  after: |
+    interface ce10.10
+      description DESCRIPTION
+      ip vrf forwarding TEST_VRF_A
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      mtu 1500
+  patch: |
+    conf t
+    interface ce10.10
+      no ip vrf forwarding TEST_VRF_B
+      commit
+      ip vrf forwarding TEST_VRF_A
+      commit
+      ipv6 nd suppress-ra
+      ipv6 nd other-config-flag
+      ipv6 dhcp relay
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+- name: add first IP
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10.10
+      description DESCRIPTION
+      mtu 9000
+  after: |
+    interface ce10.10
+      description DESCRIPTION
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      mtu 9000
+  patch: |
+    conf t
+    interface ce10.10
+      ipv6 nd suppress-ra
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+- name: del all IP
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10.10
+      description DESCRIPTION
+      ip address 192.0.2.1/24
+      ip address 198.51.100.1/24 secondary
+      ipv6 address 2001:db8:100:1::1/64
+      ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      mtu 9000
+  after: |
+    interface ce10.10
+      description DESCRIPTION
+      ipv6 nd suppress-ra
+      mtu 9000
+  patch: |
+    conf t
+    interface ce10.10
+      no ipv6 address 2001:db8:100:1::1/64
+      no ipv6 address 2001:db8:101:1::1/64
+      no ip address 192.0.2.1/24
+      no ip address 198.51.100.1/24 secondary
+      commit
+      exit
+    commit
+    end
+    write
+
+- name: 4100_l3_to_l2
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      ip address 192.0.2.6/30
+      ipv6 address 2001:db8:12::6/64
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 3000
+      mtu 9216
+  patch: |
+    conf t
+    interface ce5
+      no ipv6 address 2001:db8:12::6/64
+      no ip address 192.0.2.6/30
+      commit
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 3000
+      mtu 9216
+      exit
+    commit
+    end
+    write
+
+- name: 4100_swap_ip
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      ip address 192.0.2.6/30
+  after: |
+    interface ce5
+      ip address 192.0.2.7/30
+  patch: |
+    conf t
+    interface ce5
+      no ip address 192.0.2.6/30
+      commit
+      ip address 192.0.2.7/30
+      exit
+    commit
+    end
+    write
+
+- name: swap IP
+  vendor: b4com
+  diff: |
+    interface ce10.10
+      description DESCRIPTION
+      + ip address 192.0.2.1/24
+      - ip address 198.51.100.1/24 secondary
+      - ipv6 address 2001:db8:100:1::1/64
+      + ipv6 address 2001:db8:101:1::1/64
+      ipv6 nd suppress-ra
+      mtu 9000
+  patch: |
+    conf t
+    interface ce10.10
+      no ipv6 address 2001:db8:100:1::1/64
+      no ip address 198.51.100.1/24 secondary
+      ip address 192.0.2.1/24
+      ipv6 address 2001:db8:101:1::1/64
+      exit
+    commit
+    end
+    write
+
+- name: 4100_ce5_access_enter_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+    interface ce6
+  patch: |
+    conf t
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_access_already_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+    interface ce6
+  patch: |
+    conf t
+    interface ce5
+      no ipv6 nd suppress-ra
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_trunk_enter_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+    interface ce6
+  patch: |
+    conf t
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_trunk_already_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+    interface ce6
+  patch: |
+    conf t
+    interface ce5
+      no ipv6 nd suppress-ra
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_access_enter_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+    interface ce6
+  patch: |
+    conf t
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_access_already_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+    interface ce6
+  patch: |
+    conf t
+    interface po5
+      no ipv6 nd suppress-ra
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_trunk_enter_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+    interface ce6
+  patch: |
+    conf t
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_trunk_already_l2_suppress_ra
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+      ipv6 nd suppress-ra
+    interface ce6
+      ipv6 nd suppress-ra
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport trunk allowed vlan add 101
+    interface ce6
+  patch: |
+    conf t
+    interface po5
+      no ipv6 nd suppress-ra
+      exit
+    interface ce6
+      no ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+
+- name: 4100_delete_sub_and_loop
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface lo
+      description default
+    interface loopback100
+      description to_delete
+    interface ce5.100
+      description to_delete
+  after: |
+    interface lo
+      description default
+  patch: |
+    conf t
+    no interface ce5.100
+    no interface loopback100
+    commit
+    end
+    write
+
+- name: 2100_l3_to_l2
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      no switchport
+      ip address 192.0.2.6/30
+      ipv6 address 2001:db8:12::6/64
+      ipv6 nd suppress-ra
+  after: |
+    interface eth-0-45
+      switchport access vlan 2
+  patch: |
+    conf t
+    interface eth-0-45
+      no ipv6 address 2001:db8:12::6/64
+      no ip address 192.0.2.6/30
+      switchport
+      switchport access vlan 2
+      exit
+    end
+    write
