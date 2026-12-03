@@ -726,6 +726,7 @@ MODELS = [
     ("MikroTik hEX S (2025)", "RouterOS.hEX_S_2025"),
     ("MikroTik E60iUGS", "RouterOS.hEX_S_2025"),
     ("Moxa NP6610-32-YNDX", "PC.Moxa"),
+    ("HUB232", "PC"),
     ("NADDOD N9200-64DC", "PC.Whitebox.NADDOD.N.N9200.N9200_64DC"),
     ("NADDOD N9500-64OC", "PC.Whitebox.NADDOD.N.N9500.N9500_64OC"),
     ("NADDOD N9520O-64OC", "PC.Whitebox.NADDOD.N.N9500.N9520O_64OC"),
