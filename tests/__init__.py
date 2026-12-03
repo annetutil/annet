@@ -39,9 +39,10 @@ if jsonpickle:
 
 
 # ======
-def make_hw_stub(vendor):
+def make_hw_stub(vendor, hw_model=None):
     return HardwareView(
-        {
+        hw_model
+        or {
             "cisco": "Cisco Catalyst",
             "nexus": "Cisco Nexus",
             "asr": "Cisco ASR",

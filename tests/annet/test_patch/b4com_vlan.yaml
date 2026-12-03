@@ -1,0 +1,686 @@
+# 4100 - vlandb
+- name: 4100_vlan_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    vlan database
+      vlan 20 bridge 1
+      vlan 30 bridge 1 name VLAN_30
+  after: |
+    vlan database
+      vlan 20 bridge 1
+      vlan 30 bridge 1 name VLAN_30
+      vlan 40 bridge 1
+      vlan 50 bridge 1 name VLAN_50
+      vlan 60-70 bridge 1
+  patch: |
+    conf t
+    vlan database
+      vlan 40 bridge 1
+      vlan 50 bridge 1 name VLAN_50
+      vlan 60-70 bridge 1
+      exit
+    commit
+    end
+    write
+
+- name: 4100_vlan_renaming
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    vlan database
+      vlan 20 bridge 1 name CHANGE_IT
+      vlan 30 bridge 1 name CHANGE_IT_AGAIN
+  after: |
+    vlan database
+      vlan 20 bridge 1 name VLAN_20
+      vlan 30 bridge 1 name VLAN_30
+  patch: |
+    conf t
+    vlan database
+      vlan 20 bridge 1 name VLAN_20
+      vlan 30 bridge 1 name VLAN_30
+      exit
+    commit
+    end
+    write
+
+- name: 4100_vlan_deletion
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    vlan database
+      vlan 20 bridge 1 name DELETE_IT
+      vlan 30 bridge 1 name DELETE_IT_TOO
+  after: |
+    vlan database
+  patch: |
+    conf t
+    vlan database
+      no vlan 20 bridge 1
+      no vlan 30 bridge 1
+      exit
+    commit
+    end
+    write
+
+# CS4100 - L2 interfaces
+- name: 4100_interface_adding_access_vlan
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      mtu 9216
+      lldp-agent
+        set lldp enable txrx
+        set lldp chassis-id-tlv mac-address
+        set lldp port-id-tlv if-name
+        lldp tlv basic-mgmt system-name select
+        lldp tlv basic-mgmt system-description select
+        dcbx enable
+        exit
+  after: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 10
+      lldp-agent
+        set lldp enable txrx
+        set lldp chassis-id-tlv mac-address
+        set lldp port-id-tlv if-name
+        lldp tlv basic-mgmt system-name select
+        lldp tlv basic-mgmt system-description select
+        dcbx enable
+        exit
+  patch: |
+    conf t
+    interface ce10
+      no mtu
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 10
+      exit
+    commit
+    end
+    write
+
+- name: 4100_interface_removing_access_vlan
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 10
+  after: |
+    interface ce10
+  patch: |
+    conf t
+    interface ce10
+      no switchport
+      exit
+    commit
+    end
+    write
+
+- name: 4100_access_without_vlan_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce6
+      switchport
+      switchport mode access
+      bridge-group 1
+  after: |
+    interface ce6
+      ipv6 nd suppress-ra
+  patch: |
+    conf t
+    interface ce6
+      no switchport
+      ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+
+- name: 6100_trunk_without_vlans_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS6100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+  after: |
+    interface po5
+      ipv6 nd suppress-ra
+  patch: |
+    conf t
+    interface po5
+      no switchport
+      ipv6 nd suppress-ra
+      exit
+    commit
+    end
+    write
+
+- name: 4100_bare_switchport_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce6
+      switchport
+  after: |
+    interface ce6
+  patch: |
+    conf t
+    interface ce6
+      no switchport
+      exit
+    commit
+    end
+    write
+
+- name: 4100_remove_switchport_marker_keeps_l2
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce6
+      switchport
+      switchport mode access
+      bridge-group 1
+  after: |
+    interface ce6
+      switchport mode access
+      bridge-group 1
+  patch: |
+    conf t
+    interface ce6
+      exit
+    commit
+    end
+    write
+
+- name: 4100_interface_removing_trunk_vlan
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,20,55
+  after: |
+    interface ce10
+  patch: |
+    conf t
+    interface ce10
+      no switchport
+      exit
+    commit
+    end
+    write
+
+- name: 4100_interface_adding_trunk_vlan
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      mtu 9216
+  after: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,20,55
+  patch: |
+    conf t
+    interface ce10
+      no mtu
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,20,55
+      exit
+    commit
+    end
+    write
+
+- name: 4100_interface_modifying_vlans_in_trunk
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,20,55
+  after: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,55,60,70-80
+  patch: |
+    conf t
+    interface ce10
+      switchport trunk allowed vlan remove 20
+      switchport trunk allowed vlan add 60,70-80
+      exit
+    commit
+    end
+    write
+
+- name: 4100_vlan_db_delete_skips_trunk_remove
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    vlan database
+      vlan 10 bridge 1
+      vlan 100-101 bridge 1
+    interface ce30
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10,100-101
+  after: |
+    vlan database
+      vlan 10 bridge 1
+    interface ce30
+      switchport
+      bridge-group 1
+      switchport mode trunk
+      switchport mode trunk disable-native-vlan
+      switchport trunk allowed vlan add 10
+  patch: |
+    conf t
+    vlan database
+      no vlan 100-101 bridge 1
+      exit
+    interface ce30
+      exit
+    commit
+    end
+    write
+
+# VLAN deletion removes its SVI automatically.
+- name: 4100_vlan_deletion_skips_svi_removal
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    vlan database
+      vlan 20 bridge 1 name DELETE_IT
+      vlan 30 bridge 1 name DELETE_IT_TOO
+    interface vlan1.20
+      description DELETE_IT
+    interface vlan1.30
+      description DELETE_IT_TOO
+  after: |
+    vlan database
+  patch: |
+    conf t
+    vlan database
+      no vlan 20 bridge 1
+      no vlan 30 bridge 1
+      exit
+    commit
+    end
+    write
+
+- name: 6100_vlan_range_deletion_skips_only_matching_svi
+  vendor: b4com
+  hw: B4com B4T-CS6100
+  before: |
+    vlan database
+      vlan 20-22 bridge 1
+      vlan 30 bridge 1
+    interface vlan1.21
+      ip address 192.0.2.1/31
+    interface vlan1.30
+      ip address 192.0.2.3/31
+    interface ce5.21
+      encapsulation dot1q 21
+  after: |
+    vlan database
+      vlan 20 bridge 1
+      vlan 22 bridge 1
+      vlan 30 bridge 1
+  patch: |
+    conf t
+    no interface ce5.21
+    no interface vlan1.30
+    vlan database
+      no vlan 20-22 bridge 1
+      vlan 20 bridge 1
+      vlan 22 bridge 1
+      exit
+    commit
+    end
+    write
+
+# 2100 - vlandb (membership and name are separate lines)
+- name: 2100_vlan_deletion_named_from_range
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 2-5,999
+      vlan 999 name Temp
+  after: |
+    vlan database
+      vlan 2-5
+  patch: |
+    conf t
+    vlan database
+      no vlan 999
+      exit
+    end
+    write
+
+- name: 2100_vlan_adding_to_range
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 2-5
+  after: |
+    vlan database
+      vlan 2-5,40
+      vlan 40 name VLAN_40
+  patch: |
+    conf t
+    vlan database
+      vlan 40
+      vlan 40 name VLAN_40
+      exit
+    end
+    write
+
+- name: 2100_vlan_renaming
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 20
+      vlan 20 name CHANGE_IT
+  after: |
+    vlan database
+      vlan 20
+      vlan 20 name VLAN_20
+  patch: |
+    conf t
+    vlan database
+      vlan 20 name VLAN_20
+      exit
+    end
+    write
+
+- name: 2100_vlan_deletion_single
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 20
+      vlan 20 name DELETE_IT
+  after: |
+    vlan database
+  patch: |
+    conf t
+    vlan database
+      no vlan 20
+      exit
+    end
+    write
+
+- name: 2100_vlan_pair_as_comma_not_dash
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 2-5
+  after: |
+    vlan database
+      vlan 2-5,100,101
+  patch: |
+    conf t
+    vlan database
+      vlan 100,101
+      exit
+    end
+    write
+
+- name: 2100_vlan_db_delete_skips_trunk_remove
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    vlan database
+      vlan 2-5,100,101
+    interface eth-0-1
+      switchport mode trunk
+      switchport trunk allowed vlan add 2-5,100,101
+  after: |
+    vlan database
+      vlan 2-5
+    interface eth-0-1
+      switchport mode trunk
+      switchport trunk allowed vlan add 2-5
+  patch: |
+    conf t
+    vlan database
+      no vlan 100,101
+      exit
+    interface eth-0-1
+      exit
+    end
+    write
+
+- name: 2100_interface_trunk_mode_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-46
+      switchport mode trunk
+  after: |
+    interface eth-0-46
+  patch: |
+    conf t
+    interface eth-0-46
+      no switchport
+      exit
+    end
+    write
+
+- name: 2100_interface_trunk_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      switchport mode trunk
+      switchport trunk allowed vlan add 2-5
+  after: |
+    interface eth-0-1
+  patch: |
+    conf t
+    interface eth-0-1
+      no switchport
+      exit
+    end
+    write
+
+- name: 2100_interface_l2_default_no_bare_switchport
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+  after: |
+    interface eth-0-45
+      switchport access vlan 2
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport access vlan 2
+      exit
+    end
+    write
+
+- name: 2100_interface_explicit_l3_to_l2
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      no switchport
+  after: |
+    interface eth-0-45
+      switchport access vlan 2
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport
+      switchport access vlan 2
+      exit
+    end
+    write
+
+- name: 2100_interface_explicit_l3_to_bare_l2
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      no switchport
+  after: |
+    interface eth-0-45
+      switchport
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport
+      exit
+    end
+    write
+
+- name: 2100_interface_access_vlan_change_no_bare
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      switchport access vlan 2
+  after: |
+    interface eth-0-45
+      switchport access vlan 3
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport access vlan 3
+      exit
+    end
+    write
+
+# Bare switchport -> L3: no switchport
+- name: 2100_interface_bare_switchport_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      switchport
+  after: |
+    interface eth-0-45
+      description foo
+  patch: |
+    conf t
+    interface eth-0-45
+      no switchport
+      description foo
+      exit
+    end
+    write
+
+- name: 2100_interface_explicit_l3_stays_l3
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      no switchport
+      ip address 192.0.2.1/30
+  after: |
+    interface eth-0-45
+      description foo
+      ip address 192.0.2.1/30
+  patch: |
+    conf t
+    interface eth-0-45
+      description foo
+      exit
+    end
+    write
+
+- name: 2100_interface_new_l2_no_bare
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: ""
+  after: |
+    interface eth-0-45
+      switchport access vlan 2
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport access vlan 2
+      exit
+    end
+    write
+
+- name: 2100_interface_explicit_l3_to_trunk
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-45
+      no switchport
+  after: |
+    interface eth-0-45
+      switchport mode trunk
+      switchport trunk allowed vlan add 10,20
+  patch: |
+    conf t
+    interface eth-0-45
+      switchport
+      switchport mode trunk
+      switchport trunk allowed vlan add 10,20
+      exit
+    end
+    write
+
+- name: 2100_interface_l3_stays_quiet
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-51
+      no switchport
+  after: ""
+  patch: ""
+
+- name: 2100_interface_l3_desc_teardown
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-51
+      no switchport
+      description old
+  after: |
+    interface eth-0-51
+  patch: |
+    conf t
+    interface eth-0-51
+      no description
+      exit
+    end
+    write
