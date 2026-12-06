@@ -491,6 +491,7 @@ ipv6 route-static ~  %logic=annet.rulebook.huawei.misc.static
 
 # Should be after acl definition
 !snmp-agent local-engineid *
+snmp-agent acl
 snmp-agent protocol vpn-instance
 snmp-agent protocol get-bulk timeout
 snmp-agent sys-info version %logic=annet.rulebook.huawei.misc.snmpagent_sysinfo_version
@@ -501,6 +502,12 @@ snmp-agent community * cipher *
 %if hw.Huawei.Quidway.S2x:
 snmp-agent community read ~
 %endif
+
+snmp-agent group v3 * privacy
+snmp-agent usm-user v3 * privacy-mode
+snmp-agent usm-user v3 * authentication-mode
+snmp-agent usm-user v3 * group
+snmp-agent usm-user v3 * acl
 
 snmp-agent target-host host-name *
 snmp-agent target-host trap address udp-domain * params securityname cipher *

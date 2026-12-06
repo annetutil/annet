@@ -1,0 +1,85 @@
+- vendor: huawei
+  before: |
+    snmp-agent group v3 zabbix-group privacy write-view iso-view acl 2001
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent group v3 zabbix-group privacy
+    q
+    save
+
+- vendor: huawei
+  before: |
+    snmp-agent usm-user v3 zabbix authentication-mode sha cipher <hash>
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent usm-user v3 zabbix authentication-mode
+    q
+    save
+
+- vendor: huawei
+  before: |
+    snmp-agent usm-user v3 zabbix privacy-mode aes128 cipher <hash>
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent usm-user v3 zabbix privacy-mode
+    q
+    save
+
+- vendor: huawei
+  before: |
+    snmp-agent usm-user v3 zabbix group zabbix-group
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent usm-user v3 zabbix group
+    q
+    save
+
+- vendor: huawei
+  before: |
+    snmp-agent usm-user v3 zabbix acl 2031
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent usm-user v3 zabbix acl
+    q
+    save
+
+- name: Remove user settings before user and group
+  vendor: huawei
+  before: |
+    snmp-agent group v3 zabbix-group privacy write-view iso-view acl 2001
+    snmp-agent usm-user v3 zabbix
+    snmp-agent usm-user v3 zabbix group zabbix-group
+    snmp-agent usm-user v3 zabbix authentication-mode sha cipher <hash>
+    snmp-agent usm-user v3 zabbix privacy-mode aes128 cipher <hash>
+    snmp-agent usm-user v3 zabbix acl 2031
+  after: ""
+  patch: |
+    system-view
+    undo snmp-agent usm-user v3 zabbix privacy-mode
+    undo snmp-agent usm-user v3 zabbix authentication-mode
+    undo snmp-agent usm-user v3 zabbix acl
+    undo snmp-agent usm-user v3 zabbix group
+    undo snmp-agent usm-user v3 zabbix
+    undo snmp-agent group v3 zabbix-group privacy
+    q
+    save
+
+- name: Authentication before privacy regardless of input order
+  vendor: huawei
+  before: ""
+  after: |
+    snmp-agent usm-user v3 zabbix privacy-mode aes128 cipher <hash>
+    snmp-agent usm-user v3 zabbix authentication-mode sha cipher <hash>
+    snmp-agent usm-user v3 zabbix
+  patch: |
+    system-view
+    snmp-agent usm-user v3 zabbix
+    snmp-agent usm-user v3 zabbix authentication-mode sha cipher <hash>
+    snmp-agent usm-user v3 zabbix privacy-mode aes128 cipher <hash>
+    q
+    save

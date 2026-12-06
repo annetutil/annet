@@ -123,6 +123,9 @@ undo protocol inbound ssh port *
 snmp-agent trap enable:
     dialog: Warning: All switches of SNMP trap/notification will be open. Continue? [Y/N]: ::: Y
 
+undo snmp-agent trap enable
+    dialog: Warning: All switches of SNMP trap/notification will be restored to the default state. Continue? [Y/N]: ::: Y
+
 authentication-mode ~
     dialog: Please enter old password: ::: Default43pass
 
