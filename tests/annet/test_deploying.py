@@ -39,6 +39,7 @@ def test_compile_deploying_text_cisco_2_dialogs(ann_connectors):
                         "regexp": re.compile("^crypto\\s+key\\s+generate\\s+rsa(?:\\s|$)"),
                         "suppress_errors": False,
                         "timeout": 30,
+                        "read_timeout": None,
                         "delay_after": 0.0,
                     },
                     "children": OrderedDict(),
@@ -66,6 +67,27 @@ save %timeout=30
     rules = compile_deploying_text(text, "cisco")
     assert rules["interface *"]["attrs"]["timeout"] == 30
     assert rules["interface *"]["children"]["description *"]["attrs"]["timeout"] == 30
+
+
+def test_read_timeout_is_passed_to_deploy_command(ann_connectors: None) -> None:
+    from annet.annlib.netdev.views.hardware import HardwareView
+    from annet.deploy import apply_deploy_rulebook
+
+    rules = compile_deploying_text(
+        "using hundredgige %read_timeout=25",
+        "h3c",
+    )
+    with (
+        mock.patch("annet.deploy.get_rulebook", return_value={"deploying": rules}),
+        mock.patch("annet.deploy.make_apply_commands", return_value=([], [])),
+    ):
+        commands = apply_deploy_rulebook(
+            HardwareView("H3C"),
+            {("using hundredgige",): {}},
+        )
+
+    command = commands.cmss[0]
+    assert command.read_timeout == 25
 
 
 @pytest.mark.parametrize(
