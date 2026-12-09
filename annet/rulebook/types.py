@@ -176,6 +176,7 @@ class DeployRule(TypedDict):
 class DeployRuleAttrs(TypedDict):
     regexp: Pattern[str]
     timeout: int
+    read_timeout: float | None
     delay_after: float
     apply_logic: Callable[..., Any]
     apply_logic_name: str

@@ -41,6 +41,10 @@ def get_params_scheme(default_timeout: float = DEFAULT_TIMEOUT) -> ParamsScheme:
             "validator": lambda arg: valid_number(arg, min=1, type=float),
             "default": valid_number(default_timeout, min=1, type=float),
         },
+        "read_timeout": {
+            "validator": lambda arg: valid_number(arg, min=1, type=float),
+            "default": None,
+        },
         "delay_after": {
             "validator": lambda arg: valid_number(arg, min=0, type=float),
             "default": 0.0,
@@ -98,6 +102,7 @@ def _compile_deploying(tree: dict[str, Any], reverse_prefix: str) -> DeployRuleb
                 "attrs": {
                     "regexp": syntax.compile_row_regexp(attrs["row"]),
                     "timeout": attrs["params"]["timeout"],
+                    "read_timeout": attrs["params"]["read_timeout"],
                     "delay_after": attrs["params"]["delay_after"],
                     "apply_logic": import_rulebook_function(attrs["params"]["apply_logic"]),
                     "apply_logic_name": attrs["params"]["apply_logic"],
@@ -145,6 +150,7 @@ def match_deploy_rule(
         "attrs": {
             "regexp": syntax.compile_row_regexp("~"),
             "timeout": valid_number(default_timeout, min=1, type=float),
+            "read_timeout": None,
             "delay_after": 0.0,
             "apply_logic": import_rulebook_function(DEFAULT_APPLY_LOGIC),
             "apply_logic_name": DEFAULT_APPLY_LOGIC,
