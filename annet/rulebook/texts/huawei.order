@@ -416,11 +416,24 @@ info-center
 # Should be after acl definition
 snmp-agent sys-info
 snmp-agent mib-view
+snmp-agent group v3
+snmp-agent usm-user v3 *$
+snmp-agent usm-user v3 * group
+snmp-agent usm-user v3 * authentication-mode
+snmp-agent usm-user v3 * privacy-mode
 snmp-agent community complexity-check
 snmp-agent community
 snmp-agent target-host
 snmp-agent trap source
 snmp-agent
+
+# Remove user settings before deleting users, then remove groups.
+undo snmp-agent usm-user v3 * privacy-mode %order_reverse
+undo snmp-agent usm-user v3 * authentication-mode %order_reverse
+undo snmp-agent usm-user v3 * * %order_reverse
+undo snmp-agent usm-user v3 *$ %order_reverse
+undo snmp-agent group v3 %order_reverse
+
 #ifindex constant
 
 cpu-defend policy
