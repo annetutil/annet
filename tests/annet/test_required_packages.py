@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from annet.generators import Entire, check_entire_generators_required_packages
+from annet.generators import Entire, check_entire_generators_required_packages, filter_supported
 from annet.storage import Device, Storage
 
 
@@ -74,7 +74,9 @@ def test_unsupported_generator_packages(path: Optional[str]) -> None:
     device = Mock(spec=Device)
     generator = DevicePackages(Mock(spec=Storage))
     with patch.object(generator, "path", return_value=path), patch.object(generator, "required_packages") as required:
-        assert check_entire_generators_required_packages([generator], frozenset(), device) == []
+        assert (
+            check_entire_generators_required_packages(filter_supported([generator], device), frozenset(), device) == []
+        )
     required.assert_not_called()
 
 
@@ -83,5 +85,7 @@ def test_mixed_supported_and_unsupported_generators() -> None:
     supported = StaticPackages(Mock(spec=Storage))
     unsupported = DevicePackages(Mock(spec=Storage))
     with patch.object(unsupported, "path", return_value=None):
-        errors = check_entire_generators_required_packages([unsupported, supported], frozenset({"telegraf"}), device)
+        errors = check_entire_generators_required_packages(
+            filter_supported([unsupported, supported], device), frozenset({"telegraf"}), device
+        )
     assert errors == [f"missing package `linux-commit-api' required for {supported}"]
