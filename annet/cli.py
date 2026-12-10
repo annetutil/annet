@@ -174,13 +174,13 @@ def show_generators(args: cli_args.ShowGeneratorsOptions) -> None:
             gens = loader.resolve_gens(loader.devices)
             for pg in gens.partial[device]:
                 acl_func = pg.acl_safe if args.acl_safe else pg.acl
-                if pg.supports_device(device) and acl_func(device):
+                if acl_func(device):
                     found_generators.append(pg)
             for eg in gens.entire[device]:
-                if eg.supports_device(device) and eg.path(device):
+                if eg.path(device):
                     found_generators.append(eg)
             for jg in gens.json_fragment[device]:
-                if jg.supports_device(device) and jg.path(device) and jg.acl(device):
+                if jg.path(device) and jg.acl(device):
                     found_generators.append(jg)
 
     output_data = []
