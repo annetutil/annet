@@ -1,3 +1,4 @@
+import re
 import shlex
 from collections.abc import Iterator
 from ipaddress import ip_address
@@ -6,6 +7,26 @@ from typing import Any
 from contextlog import get_logger
 
 from annet.annlib.types import Op
+
+
+_MEMBER_ATTR = re.compile(r'\s+([-\w]+)=("(?:[^"\\$]|\\.)*"|[^"\\\s]*)(?=\s|$)')
+
+
+def _list_member_selector(row: str) -> str:
+    # Copy quoted export values verbatim: shlex loses RouterOS escape information.
+    row = row.strip()
+    position = len(row.split(maxsplit=1)[0])
+    literals = {}
+    while position < len(row):
+        match = _MEMBER_ATTR.match(row, position)
+        if match is None:
+            raise ValueError("Invalid RouterOS interface-list member attributes")
+        key, value = match.groups()
+        if not value.startswith('"'):
+            value = '"' + value.replace("$", r"\$") + '"'
+        literals[key.lower()] = value
+        position = match.end()
+    return f"interface={literals['interface']} list={literals['list']}"
 
 
 def change(
@@ -74,11 +95,11 @@ def change(
             case {"address": address}:
                 yield True, f'remove address="{address}"', None
 
-            case {"interface": interface, "list": list}:
+            case {"interface": interface, "list": list_name}:
                 if interface.startswith("*"):
-                    yield True, f'remove list="{list}"', None
+                    yield True, f'remove list="{list_name}"', None
                 else:
-                    yield True, f'remove interface="{interface}"', None
+                    yield True, f"remove {_list_member_selector(original_cmd)}", None
 
             case {"comment": comment, "dst-address": dst_address, "gateway": gateway}:
                 yield True, f'remove comment="{comment}" dst-address="{dst_address}" gateway="{gateway}"', None
