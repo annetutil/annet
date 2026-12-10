@@ -29,9 +29,9 @@ def _attrs(row: str) -> dict[str, str]:
             parts = parts[:close] + parts[close + 1 :]
         elif "=" not in parts[1]:
             start = 2
-    # Keep the legacy permissive extraction of non-attribute words and duplicate keys.
+    # Keep legacy case-insensitive, last-value-wins extraction and skip non-attribute words.
     attrs = [part for part in parts[start:] if "=" in part]
-    return {key.lower(): value for key, value in parse_attrs(attrs, row, strict=False).items()}
+    return parse_attrs(attrs, row, strict=False, normalize_key=str.lower)
 
 
 def change(
