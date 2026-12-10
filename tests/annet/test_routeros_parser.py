@@ -107,6 +107,19 @@ def test_remove_by_key_quotes_find_selector_values(row, expected):
     assert list(change((), diff)) == [(True, expected, None)]
 
 
+@pytest.mark.parametrize(
+    "row, expected",
+    [
+        ("add name=first NAME=second name=last", 'remove name="last"'),
+        ("add NAME=first name=second NAME=last", 'remove name="last"'),
+        ('set [ find name=first ] NAME=second name="last value"', 'remove name="last value"'),
+    ],
+)
+def test_remove_by_key_keeps_last_value_across_key_case(row, expected):
+    diff = {Op.ADDED: [], Op.REMOVED: [{"row": row}]}
+    assert list(change((), diff)) == [(True, expected, None)]
+
+
 def test_ignore_by_key_preserves_escaped_values():
     row = r'add comment=DHCP local-address=192.0.2.1 name="one\$two\?three"'
     assert _normalize_command(row) == r'add comment=DHCP name="one\$two?three"'

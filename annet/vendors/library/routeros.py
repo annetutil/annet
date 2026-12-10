@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 
 from annet.annlib.command import Command, CommandList
@@ -81,13 +82,17 @@ def tokenize(row: str) -> list[str]:
     return tokens
 
 
-def parse_attrs(tokens: list[str], row: str, *, strict: bool = True) -> dict[str, str]:
-    """Parse key=value tokens; optionally preserve legacy last-value-wins behavior."""
+def parse_attrs(
+    tokens: list[str], row: str, *, strict: bool = True, normalize_key: Callable[[str], str] | None = None
+) -> dict[str, str]:
+    """Parse key=value tokens, normalizing keys before checking for duplicates."""
     attrs: dict[str, str] = {}
     for token in tokens:
         if "=" not in token:
             raise RouterOSParseError(f"Invalid attribute {token!r} in RouterOS row: {row!r}")
         key, value = token.split("=", 1)
+        if normalize_key is not None:
+            key = normalize_key(key)
         if strict and (not key or key in attrs):
             raise RouterOSParseError(f"Duplicate or empty attribute {key!r} in RouterOS row: {row!r}")
         attrs[key] = value
