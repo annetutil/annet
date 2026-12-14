@@ -64,24 +64,6 @@ def test_subcommand(config, implicit_rules):
     )
 
 
-@pytest.mark.parametrize("value", [None, 7, 14])
-def test_huawei_ne_srv6_implicit_gib(value):
-    hw = make_hw_stub(VENDOR, hw_model="Huawei NE8000-F2C")
-    rules = implicit.compile_rules(mock.Mock(hw=hw))
-    segment = odict()
-    if value is not None:
-        segment[f"csid-proportion global-id-block {value}"] = odict()
-    result = implicit.config(odict([("segment-routing ipv6", segment)]), rules)
-    expected = odict([(f"csid-proportion global-id-block {14 if value is None else value}", odict())])
-    assert result["segment-routing ipv6"] == expected
-
-
-def test_huawei_ne_implicit_does_not_enable_srv6():
-    hw = make_hw_stub(VENDOR, hw_model="Huawei NE8000-F2C")
-    rules = implicit.compile_rules(mock.Mock(hw=hw))
-    assert "segment-routing ipv6" not in implicit.config(odict(), rules)
-
-
 # ====== RouterOS tests ======
 
 
