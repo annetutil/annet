@@ -578,6 +578,55 @@ def test_nokia_parse_to_tree(nokia_config_info, nokia_config):
     assert parse_to_tree(nokia_config_info, formatter.split) == parsed
 
 
+def test_nokia_parse_regions():
+    """The bof region is a separate root block, kept next to the configure body; other root blocks are dropped"""
+    formatter = registry_connector.get().match(make_hw_stub("nokia")).make_formatter()
+    config = textwrap.dedent("""
+        # TiMOS-C-24.10.R2-1 cpm/x86hops64 Nokia 7750 SR Copyright (c) 2000-2025 Nokia.
+
+        configure {
+            system {
+                name "a"
+            }
+        }
+        persistent-indices {
+            vrtr-id {
+                router-name "Base" vrtr-id 1
+            }
+        }
+
+        # Finished 2021-11-18T06:28:55.2+00:00
+
+        # TiMOS-C-24.10.R2-1 cpm/x86hops64 Nokia 7750 SR Copyright (c) 2000-2025 Nokia.
+
+        bof {
+            console {
+                wait-time 5
+            }
+            router "management" {
+                static-routes {
+                    route ::/0 {
+                        next-hop 2001:db8::1
+                    }
+                }
+            }
+        }
+
+        # Finished 2021-11-18T06:28:55.7+00:00
+    """)
+    assert parse_to_tree(config, formatter.split) == {
+        "system": {'name "a"': {}},
+        "bof": {
+            "console": {"wait-time 5": {}},
+            'router "management"': {"static-routes": {"route ::/0": {"next-hop 2001:db8::1": {}}}},
+        },
+    }
+    # no bof - the configure body only, as before
+    assert parse_to_tree('configure {\n    system {\n        name "a"\n    }\n}\n', formatter.split) == {
+        "system": {'name "a"': {}}
+    }
+
+
 def test_nokia_parse_lists():
     """Empty list entries and leaf-lists in admin show configuration output"""
     formatter = registry_connector.get().match(make_hw_stub("nokia")).make_formatter()
