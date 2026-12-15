@@ -724,6 +724,10 @@ class JuniperList:
 
 class NokiaFormatter(JuniperFormatter):
     patch_set_prefix = "/configure"
+    # Configuration regions of SR OS other than "configure". Each of them is a separate root block in the
+    # "admin show configuration <region>" output and is edited with absolute paths: "/<region> ...".
+    # Unlike "configure" the region block is kept as is, so its rows are "<region>", "<region> <child>", ...
+    regions: tuple[str, ...] = ("bof",)
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -733,25 +737,44 @@ class NokiaFormatter(JuniperFormatter):
     def split(self, text: str) -> list[str]:
         ret = super().split(text)
         # NOCDEVDUTY-248 strip the top-level configure block
-        # NOCDEVDUTY-282 the configure {} block may be followed by other blocks that we do not need
+        # NOCDEVDUTY-282 the configure {} block may be followed by other blocks that we do not need,
+        # except for the regions (bof, ...) which are kept as root blocks
         start, finish = None, None
+        regions: list[list[str]] = []
+        region_open = False
         for i, line in enumerate(ret):
             if line.startswith("#"):
                 continue
-            # start of the configure block
-            if line == "configure":
-                start = i + 1
-            # any block at the global level that follows configure
-            elif len(line) == len(line.lstrip()):
-                if start is not None and finish is None:
+            is_root = len(line) == len(line.lstrip())
+            if is_root:
+                region_open = line.strip() in self.regions
+                if region_open:
+                    regions.append([])
+                # start of the configure block
+                if line == "configure":
+                    start = i + 1
+                # any block at the global level that follows configure
+                elif start is not None and finish is None:
                     finish = i
+            if region_open:
+                regions[-1].append(line)
         # If there was no configure block - treat the whole config as configure
-        start = start if start is not None else 0
-        finish = finish if finish is not None else len(ret)
-        return ret[start:finish]
+        if start is None:
+            return ret
+        body = ret[start:finish]
+        if not regions:
+            return body
+        # configure's children become root rows, so a region has to sit on their level
+        base = next((line[: len(line) - len(line.lstrip())] for line in body if not line.startswith("#")), "")
+        return body + [base + line for region in regions for line in region]
 
     def cmd_paths(self, patch: PatchTree, _prev: tuple[str, ...] = ()) -> NotUniquePatch:
         commands = self.cmd_path_cls()
+        # the region (bof, ...) is the first element of the path, it is addressed by its own absolute prefix
+        if _prev and _prev[0] in self.regions:
+            prefix, path = f"/{_prev[0]}", _prev[1:]
+        else:
+            prefix, path = self.patch_set_prefix, _prev
         for item in patch.itms:
             key, childs, context = item.row, item.child, item.context
             if childs:
@@ -759,13 +782,37 @@ class NokiaFormatter(JuniperFormatter):
                     commands[k] = v
             else:
                 if key.startswith("delete"):
+                    if not _prev and key.replace("delete", "", 1).strip() in self.regions:
+                        # a region is not a configuration element, it cannot be deleted as a whole
+                        continue
                     # MD-CLI: delete is a command taking an absolute path - "delete /configure <path>"
-                    cmd = " ".join(("delete", self.patch_set_prefix, *_prev, key.replace("delete", "", 1).strip()))
+                    cmd = " ".join(("delete", prefix, *path, key.replace("delete", "", 1).strip()))
                 else:
-                    cmd = " ".join((self.patch_set_prefix, *_prev, key.strip()))
+                    cmd = " ".join((prefix, *path, key.strip()))
                 # MD-CLI accepts leaf-lists as is: policy ["a" "b"]
                 commands[(cmd,)] = context
+        if not _prev:
+            commands = self._group_by_region(commands)
         return commands
+
+    def _group_by_region(self, commands: NotUniquePatch) -> NotUniquePatch:
+        """
+        Every region is applied in its own session, so keep its commands together: configure first, then
+        the regions in the order of self.regions (bof changes can cut the management session - they go last).
+        The order inside a region is kept.
+        """
+
+        def region_index(cmd_path: tuple[str, ...]) -> int:
+            cmd = cmd_path[0].removeprefix("delete ")
+            for i, region in enumerate(self.regions, 1):
+                if cmd.startswith(f"/{region} "):
+                    return i
+            return 0
+
+        grouped = self.cmd_path_cls()
+        for cmd_path, context in sorted(commands.items(), key=lambda item: region_index(item[0])):
+            grouped[cmd_path] = context
+        return grouped
 
 
 class RosFormatter(CommonFormatter):

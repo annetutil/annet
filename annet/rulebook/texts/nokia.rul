@@ -29,3 +29,8 @@ router *
         overload
 
 ~ %global
+
+# Other configuration regions are separate root blocks, applied by their own deploy rules (see nokia.deploy)
+%context=region:bof
+bof
+    ~ %global
