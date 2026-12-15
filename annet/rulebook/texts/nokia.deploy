@@ -1,0 +1,7 @@
+# Deploy rulebook for Nokia SR OS
+#
+# The configure region is applied by the default logic (NokiaVendor.apply). Other regions are separate
+# root blocks of the config (see NokiaFormatter.regions) and are applied in their own session.
+# -----
+
+~  %ifcontext=region:bof %apply_logic=annet.rulebook.nokia.bof.apply
