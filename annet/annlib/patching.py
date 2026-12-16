@@ -32,7 +32,7 @@ from ..types import Diff, Op, OpType
 from ..vendors import registry_connector
 from .lib import jun_activate, merge_dicts, strip_annotation, uniq
 from .rbparser.ordering import compile_ordering_text
-from .rulebook.common import call_diff_logic
+from .rulebook.common import call_diff_logic, default_diff
 from .rulebook.common import default as common_default
 
 
@@ -523,6 +523,23 @@ def strip_unchanged(diff: Diff) -> Diff:
         children = strip_unchanged(children)
         passed.append((op, row, children, d_match))
     return passed
+
+
+def prune_removed_blocks(old: Config, new: Config, rb: Mapping[str, Any]) -> Config:
+    """Keep only the header of top-level blocks deleted by the default patch logic."""
+    # A case-insensitive match can turn an apparent removal into an update.
+    new_rows = {row.lower() for row in new}
+    result = old.copy()
+    for row, children in old.items():
+        if not children or row.lower() in new_rows:
+            continue
+        match, _ = _match_row_to_rules(row, rb["patching"])
+        if not match:
+            continue
+        attrs = match["attrs"]
+        if attrs["logic"] is common_default and attrs["diff_logic"] is default_diff and not attrs["ignore_case"]:
+            result[row] = odict()
+    return result
 
 
 def make_diff(

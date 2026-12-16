@@ -28,6 +28,9 @@ from annet.annlib.patching import (
     make_pre as make_pre,
 )
 from annet.annlib.patching import (
+    prune_removed_blocks as prune_removed_blocks,
+)
+from annet.annlib.patching import (
     strip_unchanged as strip_unchanged,
 )
 

@@ -103,9 +103,17 @@ def _diff_and_patch(
 
 # =====
 def _read_old_new_diff_patch(
-    old: Dict[str, Dict[str, Any]], new: Dict[str, Dict[str, Any]], hw: HardwareView, add_comments: bool
+    old: Dict[str, Dict[str, Any]],
+    new: Dict[str, Dict[str, Any]],
+    hw: HardwareView,
+    add_comments: bool,
+    *,
+    patch_only: bool = False,
 ) -> tuple[rulebook.Rulebook, Diff, dict[str, Any], patching.PatchTree]:
     rb = rulebook.get_rulebook(hw)
+    if patch_only:
+        # file-diff needs the full subtree. Only file-patch can discard it before make_diff copies it.
+        old = patching.prune_removed_blocks(old, new, rb)
     diff_obj = patching.make_diff(old, new, rb, [])
     diff_obj = patching.strip_unchanged(diff_obj)
     pre = patching.make_pre(diff_obj)
@@ -962,7 +970,7 @@ def file_patch_worker(
             else:
                 hw = args.hw
         old, new, hw = _read_old_new_hw(old_path, old_config, new_path, new_config, hw)
-        _, __, ___, patch_tree = _read_old_new_diff_patch(old, new, hw, args.add_comments)
+        _, __, ___, patch_tree = _read_old_new_diff_patch(old, new, hw, args.add_comments, patch_only=True)
         patch_text = _format_patch_blocks(patch_tree, hw, args.indent)
         if patch_text:
             yield os.path.basename(new_path), patch_text, False
