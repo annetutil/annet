@@ -1,0 +1,91 @@
+# leaf removal is "delete <leaf>" without a value, leaf value change is delete + set (like "no x" + "x")
+- vendor: Nokia
+  before: |
+    system {
+        name "old"
+        location "dc 1"
+    }
+  after: |
+    system {
+        name "new"
+    }
+  patch: |
+    edit-config private
+    delete /configure system location
+    delete /configure system name
+    /configure system name "new"
+    commit
+    exit all
+    quit-config
+
+- vendor: Nokia
+  before: |
+    system {
+        name "old"
+    }
+  after: |
+    system {
+    }
+  patch: |
+    edit-config private
+    delete /configure system name
+    commit
+    exit all
+    quit-config
+
+# list entries are deleted by their keys
+- vendor: Nokia
+  before: |
+    router "Base" {
+        interface "to-r2" {
+            description "x"
+            ipv4 {
+                primary {
+                    address 10.0.0.1
+                    prefix-length 31
+                }
+            }
+        }
+        interface "to-r3" { }
+    }
+  after: |
+    router "Base" {
+        interface "to-r2" {
+            ipv4 {
+                primary {
+                    address 10.0.0.3
+                    prefix-length 31
+                }
+            }
+        }
+    }
+  patch: |
+    edit-config private
+    delete /configure router "Base" interface "to-r2" description
+    delete /configure router "Base" interface "to-r2" ipv4 primary address
+    delete /configure router "Base" interface "to-r3"
+    /configure router "Base" interface "to-r2" ipv4 primary address 10.0.0.3
+    commit
+    exit all
+    quit-config
+
+- vendor: Nokia
+  before: |
+    policy-options {
+        prefix-list "pl" {
+            prefix 10.0.0.0/8 type exact { }
+            prefix 10.1.0.0/16 type exact { }
+        }
+    }
+  after: |
+    policy-options {
+        prefix-list "pl" {
+            prefix 10.0.0.0/8 type exact { }
+        }
+    }
+  patch: |
+    edit-config private
+    delete /configure policy-options prefix-list "pl" prefix 10.1.0.0/16 type exact
+    commit
+    exit all
+    quit-config

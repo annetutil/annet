@@ -1,0 +1,84 @@
+- vendor: Nokia
+  before: |
+    bof {
+        console {
+            wait-time 5
+        }
+        router "management" {
+            interface "management" {
+                cpm active {
+                    ipv6 {
+                        ipv6-address 2001:db8::a
+                        prefix-length 64
+                    }
+                }
+            }
+            static-routes {
+                route ::/0 {
+                    next-hop 2001:db8::1
+                }
+            }
+        }
+    }
+  after: |
+    bof {
+        console {
+            wait-time 10
+        }
+        router "management" {
+            interface "management" {
+                cpm active {
+                    ipv6 {
+                        ipv6-address 2001:db8::b
+                        prefix-length 64
+                    }
+                }
+            }
+        }
+    }
+  patch: |
+    edit-config bof private
+    delete /bof console wait-time
+    delete /bof router "management" interface "management" cpm active ipv6 ipv6-address
+    delete /bof router "management" static-routes
+    /bof console wait-time 10
+    /bof router "management" interface "management" cpm active ipv6 ipv6-address 2001:db8::b
+    commit
+    exit all
+    quit-config
+    admin save bof
+
+# configure and bof are applied in separate sessions, configure first
+- vendor: Nokia
+  before: |
+    system {
+        name "a"
+    }
+    bof {
+        console {
+            wait-time 5
+        }
+    }
+  after: |
+    system {
+        name "b"
+    }
+    bof {
+        console {
+            wait-time 10
+        }
+    }
+  patch: |
+    edit-config private
+    delete /configure system name
+    /configure system name "b"
+    commit
+    exit all
+    quit-config
+    edit-config bof private
+    delete /bof console wait-time
+    /bof console wait-time 10
+    commit
+    exit all
+    quit-config
+    admin save bof
