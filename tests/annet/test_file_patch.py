@@ -46,3 +46,19 @@ def test_only_removed_top_level_blocks_are_pruned() -> None:
 
     assert patching.prune_removed_blocks(old, new, rb) == {"block keep": {"child": {}}, "block remove": {}}
     assert old["block remove"] == {"child": {}}
+
+
+@pytest.mark.parametrize(
+    "modifier",
+    [
+        "%logic=annet.rulebook.common.permanent",
+        "%diff_logic=annet.rulebook.common.ordered_diff",
+        "%global %diff_logic=annet.rulebook.common.ordered_diff",
+    ],
+)
+def test_preserve_removed_blocks_with_nested_handlers(modifier: str) -> None:
+    rules = f"block *\n    nested *\n        child * {modifier}"
+    rb = {"patching": compile_patching_text(rules, "huawei")}
+    old = {"block example": {"nested item": {"child value": {}}}}
+    result = patching.prune_removed_blocks(old, {}, rb)
+    assert result["block example"] == {"nested item": {"child value": {}}}

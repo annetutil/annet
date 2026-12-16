@@ -106,19 +106,14 @@ def _read_old_new_diff_patch(
     old: Dict[str, Dict[str, Any]],
     new: Dict[str, Dict[str, Any]],
     hw: HardwareView,
+    rb: rulebook.Rulebook,
     add_comments: bool,
-    *,
-    patch_only: bool = False,
-) -> tuple[rulebook.Rulebook, Diff, dict[str, Any], patching.PatchTree]:
-    rb = rulebook.get_rulebook(hw)
-    if patch_only:
-        # file-diff needs the full subtree. Only file-patch can discard it before make_diff copies it.
-        old = patching.prune_removed_blocks(old, new, rb)
+) -> tuple[dict[str, Any], patching.PatchTree]:
     diff_obj = patching.make_diff(old, new, rb, [])
     diff_obj = patching.strip_unchanged(diff_obj)
     pre = patching.make_pre(diff_obj)
     patchtree = patch_from_pre(pre, hw, rb, add_comments)
-    return rb, diff_obj, pre, patchtree
+    return pre, patchtree
 
 
 def _read_old_new_configs(old_path: str, new_path: str, empty_missing: bool = False) -> tuple[str, str]:
@@ -904,7 +899,8 @@ def file_diff_worker(
         if file_hw is None and args.hw:
             file_hw = hw
         old, new, hw = _read_old_new_hw(old_path, old_config, new_path, new_config, file_hw)
-        _, __, pre, ___ = _read_old_new_diff_patch(old, new, hw, add_comments=False)
+        rb = rulebook.get_rulebook(hw)
+        pre, _ = _read_old_new_diff_patch(old, new, hw, rb, add_comments=False)
 
         if diff_lines := ann_diff.gen_pre_as_diff(pre, args.show_rules, args.indent, args.no_color):
             yield os.path.basename(new_path), "".join(diff_lines), False
@@ -970,7 +966,9 @@ def file_patch_worker(
             else:
                 hw = args.hw
         old, new, hw = _read_old_new_hw(old_path, old_config, new_path, new_config, hw)
-        _, __, ___, patch_tree = _read_old_new_diff_patch(old, new, hw, args.add_comments, patch_only=True)
+        rb = rulebook.get_rulebook(hw)
+        old = patching.prune_removed_blocks(old, new, rb)
+        _, patch_tree = _read_old_new_diff_patch(old, new, hw, rb, args.add_comments)
         patch_text = _format_patch_blocks(patch_tree, hw, args.indent)
         if patch_text:
             yield os.path.basename(new_path), patch_text, False
