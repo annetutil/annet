@@ -96,11 +96,15 @@ def change(
             case {"address": address}:
                 yield True, f"remove address={quote_literal(address)}", None
 
-            case {"interface": interface, "list": list}:
+            case {"interface": interface, "list": list_name}:
                 if interface.startswith("*"):
-                    yield True, f"remove list={quote_literal(list)}", None
+                    yield True, f"remove list={quote_literal(list_name)}", None
                 else:
-                    yield True, f"remove interface={quote_literal(interface)}", None
+                    yield (
+                        True,
+                        f"remove interface={quote_literal(interface)} list={quote_literal(list_name)}",
+                        None,
+                    )
 
             case {"comment": comment, "dst-address": dst_address, "gateway": gateway}:
                 yield (

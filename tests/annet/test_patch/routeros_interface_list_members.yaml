@@ -1,0 +1,54 @@
+-
+  vendor: routeros
+  before: |
+    /interface list
+    add name=LAN
+    add name=MGMT
+
+    /interface list member
+    add interface=ether1 list=LAN
+    add interface=ether1 list=MGMT
+    add interface=ether2 list=LAN
+  after: |
+    /interface list
+    add name=LAN
+    add name=MGMT
+
+    /interface list member
+    add interface=ether1 list=MGMT
+    add interface=ether2 list=LAN
+  patch: |
+    /interface list member remove [ find interface="ether1" list="LAN" ]
+-
+  vendor: routeros
+  before: |
+    /interface list member
+    add interface=ether1 list="Guest LAN"
+    add interface=*A list=MGMT
+  after: |
+    /interface list member
+    add interface=*A list=MGMT
+  patch: |
+    /interface list member remove [ find interface="ether1" list="Guest LAN" ]
+-
+  vendor: routeros
+  before: |
+    /interface list member
+    add interface=*A list=MGMT
+    add interface=ether1 list=LAN
+  after: |
+    /interface list member
+    add interface=ether1 list=LAN
+  patch: |
+    /interface list member remove [ find list="MGMT" ]
+-
+  vendor: routeros
+  before: |
+    /interface list member
+    add list="Guest \"LAN\" \\ lab \$ops \D0\B0" interface="port \"A\"" comment="backup list=unused"
+    add list=MGMT interface="port \"A\""
+  after: |
+    /interface list member
+    add list=MGMT interface="port \"A\""
+  patch: |
+    /interface list member remove [ find interface="port \"A\"" list="Guest \"LAN\" \\ lab \$ops \D0\B0" ]
