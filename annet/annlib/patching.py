@@ -32,7 +32,7 @@ from ..types import Diff, Op, OpType
 from ..vendors import registry_connector
 from .lib import jun_activate, merge_dicts, strip_annotation, uniq
 from .rbparser.ordering import compile_ordering_text
-from .rulebook.common import call_diff_logic
+from .rulebook.common import call_diff_logic, default_diff, rewrite, rewrite_diff
 from .rulebook.common import default as common_default
 
 
@@ -523,6 +523,38 @@ def strip_unchanged(diff: Diff) -> Diff:
         children = strip_unchanged(children)
         passed.append((op, row, children, d_match))
     return passed
+
+
+def _can_skip_children(rules: Rules) -> bool:
+    # Custom diff handlers run before the parent emits its removal command.
+    for (_, rule), _ in _rules_local_global(rules):
+        if rule["type"] == "ignore":
+            continue
+        attrs = rule["attrs"]
+        if (attrs["logic"], attrs["diff_logic"]) not in ((common_default, default_diff), (rewrite, rewrite_diff)):
+            return False
+        if rule["children"] and not _can_skip_children(rule["children"]):
+            return False
+    return True
+
+
+def prune_removed_blocks(old: Config, new: Config, rb: Mapping[str, Any]) -> Config:
+    """Keep only the header of top-level blocks deleted by the default patch logic."""
+    # A case-insensitive match can turn an apparent removal into an update.
+    new_rows = {row.lower() for row in new}
+    result = old.copy()
+    for row, children in old.items():
+        if not children or row.lower() in new_rows:
+            continue
+        match, child_rules = _match_row_to_rules(row, rb["patching"])
+        if not match or child_rules is None:
+            continue
+        attrs = match["attrs"]
+        if attrs["logic"] is not common_default or attrs["diff_logic"] is not default_diff or attrs["ignore_case"]:
+            continue
+        if _can_skip_children(child_rules):
+            result[row] = odict()
+    return result
 
 
 def make_diff(
