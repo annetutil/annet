@@ -1,0 +1,78 @@
+# leaf-list is replaced as a whole to keep the user-defined order
+- vendor: Nokia
+  before: |
+    router "Base" {
+        bgp {
+            group "ebgp" {
+                import {
+                    policy ["p1" "p2"]
+                }
+            }
+        }
+    }
+  after: |
+    router "Base" {
+        bgp {
+            group "ebgp" {
+                import {
+                    policy ["p1" "p3"]
+                }
+            }
+        }
+    }
+  patch: |
+    edit-config private
+    delete /configure router "Base" bgp group "ebgp" import policy ["p1" "p2"]
+    /configure router "Base" bgp group "ebgp" import policy ["p1" "p3"]
+    commit
+    exit all
+    quit-config
+
+- vendor: Nokia
+  before: ""
+  after: |
+    router "Base" {
+        bgp {
+            group "ebgp" {
+                import {
+                    policy ["p1" "p2"]
+                }
+            }
+        }
+    }
+  patch: |
+    edit-config private
+    /configure router "Base" bgp group "ebgp" import policy ["p1" "p2"]
+    commit
+    exit all
+    quit-config
+
+# leaf-list without name-only delete in SR OS ("community add") - deleted by its old values
+- vendor: Nokia
+  before: |
+    policy-options {
+        policy-statement "TEST-POLICY-IN" {
+            default-action {
+                community {
+                    add ["TEST-COMM-1" "TEST-COMM-2"]
+                }
+            }
+        }
+    }
+  after: |
+    policy-options {
+        policy-statement "TEST-POLICY-IN" {
+            default-action {
+                community {
+                    add ["TEST-COMM-1" "TEST-COMM-2" "TEST-COMM-3"]
+                }
+            }
+        }
+    }
+  patch: |
+    edit-config private
+    delete /configure policy-options policy-statement "TEST-POLICY-IN" default-action community add ["TEST-COMM-1" "TEST-COMM-2"]
+    /configure policy-options policy-statement "TEST-POLICY-IN" default-action community add ["TEST-COMM-1" "TEST-COMM-2" "TEST-COMM-3"]
+    commit
+    exit all
+    quit-config

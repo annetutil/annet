@@ -1,0 +1,69 @@
+- name: 4100_sflow_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface xe34
+  after: |
+    interface xe34
+      sflow sampling-rate 8192 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+  patch: |
+    conf t
+    interface xe34
+      sflow enable
+      sflow poll-interval 10
+      sflow enable
+      sflow sampling-rate 8192 direction ingress max-header-size 200
+      exit
+    commit
+    end
+    write
+
+- name: 4100_sflow_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface xe34
+      sflow sampling-rate 8192 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+  after: |
+    interface xe34
+  patch: |
+    conf t
+    interface xe34
+      no sflow enable
+      no sflow poll-interval
+      no sflow sampling-rate direction ingress
+      commit
+      exit
+    commit
+    end
+    write
+
+
+- name: 4100_sflow_change
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface xe34
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+  after: |
+    interface xe34
+      sflow sampling-rate 8192 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+  patch: |
+    conf t
+    interface xe34
+      no sflow sampling-rate direction ingress
+      commit
+      sflow enable
+      sflow sampling-rate 8192 direction ingress max-header-size 200
+      exit
+    commit
+    end
+    write

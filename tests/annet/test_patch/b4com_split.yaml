@@ -1,0 +1,361 @@
+- name: 4100_unsplit_multiple_ports_commits_before_interfaces
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port 1 breakout 4X25g
+    port 2 breakout 4X25g
+    interface xe1/1
+      mtu 9216
+    interface xe2/1
+      mtu 9216
+  after: |
+    interface ce1
+      mtu 9216
+    interface ce2
+      mtu 9216
+  patch: |
+    conf t
+    no port 1 breakout
+    commit
+    no port 2 breakout
+    commit
+    interface ce1
+      mtu 9216
+      exit
+    interface ce2
+      mtu 9216
+      exit
+    commit
+    end
+    write
+
+- name: 4100_split_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port 3 breakout 4X25g
+    port 4 breakout 4X25g
+  after: |
+    port 3 breakout 4X25g
+    port 4 breakout 4X25g
+    port 8 breakout 4X25g
+  patch: |
+    conf t
+    port 8 breakout 4X25g
+    commit
+    commit
+    end
+    write
+
+- name: 4100_split_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port 3 breakout 4X25g
+    port 4 breakout 4X25g
+    port 8 breakout 4X25g
+  after: |
+    port 3 breakout 4X25g
+    port 4 breakout 4X25g
+  patch: |
+    conf t
+    no port 8 breakout
+    commit
+    commit
+    end
+    write
+
+- name: 4100_split_adding_bcom7
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  soft: "7.0."
+  before: |
+    port ce3 breakout 4X25g
+    port ce4 breakout 4X25g
+  after: |
+    port ce3 breakout 4X25g
+    port ce4 breakout 4X25g
+    port ce8 breakout 4X25g
+  patch: |
+    conf t
+    port ce8 breakout 4X25g
+    commit
+    commit
+    end
+    write
+
+- name: 4100_split_removing_bcom7
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  soft: "7.0."
+  before: |
+    port ce3 breakout 4X25g
+    port ce4 breakout 4X25g
+    port ce8 breakout 4X25g
+  after: |
+    port ce3 breakout 4X25g
+    port ce4 breakout 4X25g
+  patch: |
+    conf t
+    no port ce8 breakout
+    commit
+    commit
+    end
+    write
+
+- name: 4100_split_skips_disappearing_interfaces_1
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce1
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface ce10
+      mtu 9216
+  after: |
+    port 1 breakout 4X25g
+    interface xe1/1
+      mtu 9216
+    interface xe1/2
+      mtu 9216
+    interface xe1/3
+      mtu 9216
+    interface xe1/4
+      mtu 9216
+    interface ce10
+      mtu 9000
+  patch: |
+    conf t
+    port 1 breakout 4X25g
+    commit
+    interface xe1/1
+      mtu 9216
+      exit
+    interface xe1/2
+      mtu 9216
+      exit
+    interface xe1/3
+      mtu 9216
+      exit
+    interface xe1/4
+      mtu 9216
+      exit
+    interface ce10
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_unsplit_skips_disappearing_interfaces_1
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port 1 breakout 4X25g
+    interface xe1/1
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/2
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/3
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/4
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface ce10
+      mtu 9216
+  after: |
+    interface ce1
+      mtu 9216
+    interface ce10
+      mtu 9000
+  patch: |
+    conf t
+    no port 1 breakout
+    commit
+    interface ce1
+      mtu 9216
+      exit
+    interface ce10
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_split_skips_disappearing_interfaces_ce1
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce1
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface ce10
+      mtu 9216
+  after: |
+    port ce1 breakout 4X25g
+    interface xe1/1
+      mtu 9216
+    interface xe1/2
+      mtu 9216
+    interface xe1/3
+      mtu 9216
+    interface xe1/4
+      mtu 9216
+    interface ce10
+      mtu 9000
+  patch: |
+    conf t
+    port ce1 breakout 4X25g
+    commit
+    interface xe1/1
+      mtu 9216
+      exit
+    interface xe1/2
+      mtu 9216
+      exit
+    interface xe1/3
+      mtu 9216
+      exit
+    interface xe1/4
+      mtu 9216
+      exit
+    interface ce10
+      mtu 9000
+      exit
+    commit
+    end
+    write
+  soft: 7.0.
+- name: 4100_unsplit_skips_disappearing_interfaces_ce1
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port ce1 breakout 4X25g
+    interface xe1/1
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/2
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/3
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface xe1/4
+      ipv6 nd suppress-ra
+      lldp-agent
+        set lldp enable txrx
+        lldp tlv basic-mgmt system-name select
+      sflow sampling-rate 1024 direction ingress max-header-size 200
+      sflow enable
+      sflow poll-interval 10
+      mtu 9216
+    interface ce10
+      mtu 9216
+  after: |
+    interface ce1
+      mtu 9216
+    interface ce10
+      mtu 9000
+  patch: |
+    conf t
+    no port ce1 breakout
+    commit
+    interface ce1
+      mtu 9216
+      exit
+    interface ce10
+      mtu 9000
+      exit
+    commit
+    end
+    write
+  soft: 7.0.
+- name: 4100_no_breakout_change_keeps_ce1_cleanup
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce1
+      mtu 9216
+  after: |
+    interface ce1
+  patch: |
+    conf t
+    interface ce1
+      no mtu
+      exit
+    commit
+    end
+    write
+- name: 4100_no_breakout_change_keeps_xe1/1_cleanup
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    port 1 breakout 4X25g
+    interface xe1/1
+      mtu 9216
+  after: |
+    port 1 breakout 4X25g
+    interface xe1/1
+  patch: |
+    conf t
+    interface xe1/1
+      no mtu
+      exit
+    commit
+    end
+    write

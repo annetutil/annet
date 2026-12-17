@@ -1,0 +1,434 @@
+- name: 4100_ce5_to_l2_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      mtu 9216
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  patch: |
+    conf t
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_to_l2_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      mtu 9216
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+  patch: |
+    conf t
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_to_l3_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface ce5
+      mtu 9216
+  patch: |
+    conf t
+    interface ce5
+      no switchport
+      mtu 9216
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_to_l3_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface ce5
+      mtu 9000
+  patch: |
+    conf t
+    interface ce5
+      no switchport
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_ce5_l2_vlan_change_keeps_mtu
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface ce5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 102
+      mtu 9216
+  patch: |
+    conf t
+    interface ce5
+      switchport access vlan 102
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_to_l2_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      mtu 9216
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  patch: |
+    conf t
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_to_l2_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      mtu 9216
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+  patch: |
+    conf t
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_to_l3_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface po5
+      mtu 9216
+  patch: |
+    conf t
+    interface po5
+      no switchport
+      mtu 9216
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_to_l3_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface po5
+      mtu 9000
+  patch: |
+    conf t
+    interface po5
+      no switchport
+      mtu 9000
+      exit
+    commit
+    end
+    write
+- name: 4100_po5_l2_vlan_change_keeps_mtu
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface po5
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 102
+      mtu 9216
+  patch: |
+    conf t
+    interface po5
+      switchport access vlan 102
+      exit
+    commit
+    end
+    write
+- name: 2148P_xe5_to_l2_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface xe5
+      mtu 9216
+  after: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  patch: |
+    conf t
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+      exit
+    end
+    write
+- name: 2148P_xe5_to_l2_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface xe5
+      mtu 9216
+  after: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+  patch: |
+    conf t
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+      exit
+    end
+    write
+- name: 2148P_xe5_to_l3_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface xe5
+      mtu 9216
+  patch: |
+    conf t
+    interface xe5
+      no switchport
+      mtu 9216
+      exit
+    end
+    write
+- name: 2148P_xe5_to_l3_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface xe5
+      mtu 9000
+  patch: |
+    conf t
+    interface xe5
+      no switchport
+      mtu 9000
+      exit
+    end
+    write
+- name: 2148P_xe5_l2_vlan_change_keeps_mtu
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface xe5
+      switchport mode access
+      switchport access vlan 102
+      mtu 9216
+  patch: |
+    conf t
+    interface xe5
+      switchport access vlan 102
+      exit
+    end
+    write
+- name: 2148P_agg5_to_l2_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface agg5
+      mtu 9216
+  after: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  patch: |
+    conf t
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+      exit
+    end
+    write
+- name: 2148P_agg5_to_l2_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface agg5
+      mtu 9216
+  after: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+  patch: |
+    conf t
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9000
+      exit
+    end
+    write
+- name: 2148P_agg5_to_l3_mtu_9216
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface agg5
+      mtu 9216
+  patch: |
+    conf t
+    interface agg5
+      no switchport
+      mtu 9216
+      exit
+    end
+    write
+- name: 2148P_agg5_to_l3_mtu_9000
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface agg5
+      mtu 9000
+  patch: |
+    conf t
+    interface agg5
+      no switchport
+      mtu 9000
+      exit
+    end
+    write
+- name: 2148P_agg5_l2_vlan_change_keeps_mtu
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 101
+      mtu 9216
+  after: |
+    interface agg5
+      switchport mode access
+      switchport access vlan 102
+      mtu 9216
+  patch: |
+    conf t
+    interface agg5
+      switchport access vlan 102
+      exit
+    end
+    write

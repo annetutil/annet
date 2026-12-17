@@ -77,6 +77,8 @@ def _implicit_tree(device: Device) -> odict[Any, Any]:
             """
         elif device.hw.Huawei.NE:
             text = """
+                !segment-routing ipv6
+                    csid-proportion global-id-block 14 %regexp=csid-proportion global-id-block .*
                 !bgp *
                     !ipv4-family unicast
                         undo synchronization
@@ -264,6 +266,10 @@ def _implicit_tree(device: Device) -> odict[Any, Any]:
             !arm
                 no 80mhz-support
                 no 160mhz-support
+            !rf dot11-6ghz-radio-profile
+                disable-arm-wids-functions off %regexp=disable-arm-wids-functions .*
+                min-tx-power 12 %regexp=min-tx-power .*
+                max-tx-power 18 %regexp=max-tx-power .*
         """
 
     return parse_text(text)

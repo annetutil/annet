@@ -1,0 +1,31 @@
+- name: disable_port
+  vendor: b4com
+  before: |
+    interface ce1
+  after: |
+    interface ce1
+      shutdown
+  patch: |
+    conf t
+    interface ce1
+      shutdown
+      exit
+    commit
+    end
+    write
+
+- name: enable_port
+  vendor: b4com
+  before: |
+    interface ce1
+      shutdown
+  after: |
+    interface ce1
+  patch: |
+    conf t
+    interface ce1
+      no shutdown
+      exit
+    commit
+    end
+    write

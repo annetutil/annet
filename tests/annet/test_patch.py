@@ -14,7 +14,7 @@ from . import patch_data
 def test_patch(name, sample, ann_connectors):
     vendor = sample.get("vendor", "huawei").lower()
 
-    hw = make_hw_stub(vendor)
+    hw = make_hw_stub(vendor, hw_model=sample.get("hw"))
     if soft := sample.get("soft"):
         hw.soft = soft
 

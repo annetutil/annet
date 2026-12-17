@@ -53,6 +53,8 @@ hw.B4com.CS4100
 hw.B4com.CS4132U
 hw.B4com.CS4148Q
 hw.B4com.CS4164U
+hw.B4com.CS6100
+hw.B4com.CS6132F
 hw.Cisco
 hw.Cisco.AIR
 hw.Cisco.AIR.WLC
@@ -108,6 +110,7 @@ hw.FSCOM.N9600_64OD
 hw.H3C
 hw.H3C.S12500
 hw.H3C.S12500R
+hw.H3C.S9855
 hw.Huawei
 hw.Huawei.CE
 hw.Huawei.CE.XH9000
@@ -191,7 +194,11 @@ hw.NVIDIA.SN5600
 hw.Nebius
 hw.Nebius.Octoport
 hw.Nokia
+hw.Nokia.NS7210
+hw.Nokia.NS7250
+hw.Nokia.NS7450
 hw.Nokia.NS7750
+hw.Nokia.NS7950
 hw.Nokia.SR_1s
 hw.Opengear
 hw.Opengear.CM8100
@@ -394,6 +401,8 @@ class B4com(HardwareLeaf):
     CS4132U: B4com_CS4132U
     CS4148Q: B4com_CS4148Q
     CS4164U: B4com_CS4164U
+    CS6100: B4com_CS6100
+    CS6132F: B4com_CS6132F
 
 class B4com_CS2148P(HardwareLeaf):
     ...
@@ -408,6 +417,12 @@ class B4com_CS4148Q(HardwareLeaf):
     ...
 
 class B4com_CS4164U(HardwareLeaf):
+    ...
+
+class B4com_CS6100(HardwareLeaf):
+    ...
+
+class B4com_CS6132F(HardwareLeaf):
     ...
 
 class Cisco(HardwareLeaf):
@@ -600,11 +615,15 @@ class Cisco_XRV(HardwareLeaf):
 class H3C(HardwareLeaf):
     S12500: H3C_S12500
     S12500R: H3C_S12500_S12500R
+    S9855: H3C_S9855
 
 class H3C_S12500(HardwareLeaf):
     S12500R: H3C_S12500_S12500R
 
 class H3C_S12500_S12500R(HardwareLeaf):
+    ...
+
+class H3C_S9855(HardwareLeaf):
     ...
 
 class Huawei(HardwareLeaf):
@@ -883,10 +902,26 @@ class Juniper_VRR(HardwareLeaf):
     ...
 
 class Nokia(HardwareLeaf):
+    NS7210: Nokia_NS7210
+    NS7250: Nokia_NS7250
+    NS7450: Nokia_NS7450
     NS7750: Nokia_NS7750
+    NS7950: Nokia_NS7950
     SR_1s: Nokia_SR_1s
 
+class Nokia_NS7210(HardwareLeaf):
+    ...
+
+class Nokia_NS7250(HardwareLeaf):
+    ...
+
+class Nokia_NS7450(HardwareLeaf):
+    ...
+
 class Nokia_NS7750(HardwareLeaf):
+    ...
+
+class Nokia_NS7950(HardwareLeaf):
     ...
 
 class Nokia_SR_1s(HardwareLeaf):

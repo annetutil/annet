@@ -1,8 +1,12 @@
 - vendor: Nokia
   before: ""
   after: |
-    hostname "test"
+    system {
+        name "test"
+    }
   patch: |
-    configure private
-    /configure hostname "test"
+    edit-config private
+    /configure system name "test"
     commit
+    exit all
+    quit-config

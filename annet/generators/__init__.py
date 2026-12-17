@@ -9,13 +9,13 @@ import textwrap
 from collections import OrderedDict as odict
 from collections.abc import Callable, Collection, Iterator
 from types import ModuleType
-from typing import Any, FrozenSet, Iterable, List, Optional, Union, cast
+from typing import Any, FrozenSet, Iterable, List, Optional, TypeVar, Union, cast
 
 from contextlog import get_logger
 from valkit.common import valid_string_list
 
 from annet import patching, tracing
-from annet.annlib.jsontools import JsonFragmentAcl
+from annet.annlib.jsontools import JsonFragmentAcl, paths_outside_acl
 from annet.annlib.rbparser.acl import compile_acl_text as compile_acl_text
 from annet.annlib.rbparser.syntax import parse_raw_rule
 from annet.cli_args import GenSelectOptions, ShowGeneratorsOptions
@@ -130,6 +130,28 @@ def build_generators(storage: Storage, gens: GenSelectOptions, device: Optional[
     )
 
 
+_G = TypeVar("_G", bound=BaseGenerator)
+
+
+def filter_supported(gens: Iterable[_G], device: Device) -> list[_G]:
+    """Drop generators that do not support the device.
+
+    The single place where BaseGenerator.supports_device() is consulted.
+    """
+    logger = get_logger(host=device.hostname)
+    result = []
+    for gen in gens:
+        try:
+            supported = gen.supports_device(device)
+        except NotSupportedDevice:
+            supported = False
+        if supported:
+            result.append(gen)
+        else:
+            logger.debug("generator %s is not supported for device %s", gen, device.hostname)
+    return result
+
+
 @tracing.function
 def run_partial_initial(device: Device) -> RunGeneratorResult:
     from .common.initial import InitialConfig
@@ -137,7 +159,8 @@ def run_partial_initial(device: Device) -> RunGeneratorResult:
     tracing_connector.get().set_device_attributes(tracing_connector.get().get_current_span(), device)
 
     run_args = GeneratorPartialRunArgs(device)
-    return run_partial_generators([InitialConfig(storage=device.storage, do_run=True)], [], run_args)
+    initial: list[PartialGenerator] = filter_supported([InitialConfig(storage=device.storage, do_run=True)], device)
+    return run_partial_generators(initial, [], run_args)
 
 
 @tracing.function
@@ -189,10 +212,6 @@ def _run_partial_generator(gen: "PartialGenerator", run_args: GeneratorPartialRu
     output = ""
     config: odict[str, Any] = odict()
     safe_config: odict[str, Any] = odict()
-
-    if not gen.supports_device(device):
-        logger.debug("generator %s is not supported for device %s", gen, device.hostname)
-        return None
 
     if span := tracing_connector.get().get_current_span():
         tracing_connector.get().set_device_attributes(span, run_args.device)
@@ -284,8 +303,6 @@ def check_entire_generators_required_packages(
 ) -> List[str]:
     errors: List[str] = []
     for gen in gens:
-        if not gen.supports_device(device):
-            continue
         required_packages = gen.required_packages(device)
         if not required_packages.issubset(device_packages):
             missing = required_packages - device_packages
@@ -301,6 +318,7 @@ def check_entire_generators_required_packages(
 def run_file_generators(
     gens: Iterable[Union["JSONFragment", "Entire"]],
     device: "Device",
+    use_acl: bool = True,
 ) -> RunGeneratorResult:
     """Run generators that generate files or file parts."""
     ret = RunGeneratorResult()
@@ -313,7 +331,7 @@ def run_file_generators(
                 if entire_result:
                     ret.add_entire(entire_result)
             elif isinstance(gen, JSONFragment):
-                json_fragment_result = _run_json_fragment_generator(gen, device)
+                json_fragment_result = _run_json_fragment_generator(gen, device, use_acl)
                 if json_fragment_result:
                     ret.add_json_fragment(json_fragment_result)
             else:
@@ -334,10 +352,6 @@ def _run_entire_generator(gen: "Entire", device: "Device") -> GeneratorEntireRes
         tracing_connector.get().set_dimensions_attributes(span, gen, device)
 
     with GeneratorPerfMesurer(gen, trace_min_duration="0.5") as pm:
-        if not gen.supports_device(device):
-            logger.debug("generator %s is not supported for device %s", gen, device.hostname)
-            return None
-
         path = gen.path(device)
         if not path:
             raise RuntimeError("entire generator should return non-empty path")
@@ -389,14 +403,11 @@ def _normalize_json_fragment_acl(acl: str | list[str]) -> list[JsonFragmentAcl]:
 def _run_json_fragment_generator(
     gen: "JSONFragment",
     device: "Device",
+    use_acl: bool = True,
 ) -> GeneratorJSONFragmentResult | None:
     logger = get_logger(generator=_make_generator_ctx(gen))
 
     with GeneratorPerfMesurer(gen) as pm:
-        if not gen.supports_device(device):
-            logger.info("generator %s is not supported for device %s", gen, device.hostname)
-            return None
-
         path = gen.path(device)
         if not path:
             raise RuntimeError("json fragment generator should return non-empty path")
@@ -413,6 +424,11 @@ def _run_json_fragment_generator(
         # JSONFragment.__call__ may return a top-level list on fragment collision,
         # but the result model only stores the dict-shaped config.
         config = cast("dict[str, Any]", gen(device))
+        if use_acl and gen.FATAL_ACL:
+            outside = ", ".join(paths_outside_acl(config, acl))
+            if outside:
+                logger.error("ACL error: generator is not allowed to yield: %s", outside)
+                raise GeneratorError(f"JSON fragment outside ACL: {outside}")
         reload_cmds = gen.get_reload_cmds(device)
 
     assert pm.last_result is not None  # set when the GeneratorPerfMesurer context exits

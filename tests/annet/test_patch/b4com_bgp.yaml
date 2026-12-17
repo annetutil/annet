@@ -1,102 +1,1287 @@
-vendor: b4com
-before: |
-  router bgp 65512
-   bgp router-id 10.0.0.1
-   bgp bestpath as-path multipath-relax
-   bgp log-neighbor-changes
-   neighbor GROUP_WITH_NEIGHBORS peer-group
-   neighbor GROUP_WITH_NEIGHBORS remote-as 99999
-   neighbor GROUP_WITH_NEIGHBORS advertisement-interval 0
-   neighbor GROUP_WITH_NEIGHBORS fall-over bfd
-   neighbor 2001:db8:1::1234 remote-as 12345
-   neighbor 2001:db8:1::1234 peer-group LAB-BLEAFS
-   neighbor 2001:db8:1::1234 description NEIGHBOR_1
-   neighbor 2001:db8:2::1234 remote-as 23456
-   neighbor 2001:db8:2::1234 peer-group LAB-BLEAFS
-   neighbor 2001:db8:2::1234 description NEIGHBOR_2
-   neighbor 2001:db8::1234 remote-as 1234
-   neighbor 2001:db8::1234 fall-over bfd
-   neighbor 2001:db8::1234 description blf02
-   neighbor 2001:db8::1234 advertisement-interval 0
-   address-family ipv4 vrf TEST_VRF
-   network 10.1.1.0/24
-   network 10.1.2.0/24
-   neighbor GROUP_UNDER_DELETION peer-group
-   neighbor GROUP_UNDER_DELETION remote-as 99999
-   neighbor GROUP_UNDER_DELETION advertisement-interval 0
-   neighbor GROUP_UNDER_DELETION fall-over bfd
-   neighbor 2001:db8:3::1234 remote-as 12345
-   neighbor 2001:db8:3::1234 peer-group GROUP_UNDER_DELETION
-   neighbor 2001:db8:3::1234 description NEIGHBOR_1
-   neighbor 2001:db8:4::1234 remote-as 23456
-   neighbor 2001:db8:4::1234 peer-group GROUP_UNDER_DELETION
-   neighbor 2001:db8:4::1234 description NEIGHBOR_2
-   neighbor 10.1.2.3 remote-as 12345
-   neighbor 10.1.2.3 local-as 54321
-   neighbor 10.1.2.3 fall-over bfd
-   neighbor 10.1.2.3 activate
-   neighbor 10.1.1.2 remote-as 65513
-   neighbor 10.1.1.2 activate
-   neighbor 10.1.1.4 remote-as 65514
-   neighbor 10.1.1.4 activate
-   address-family ipv6 vrf VRF_UNDER_DELETION
-   neighbor GROUP_UNDER_DELETION peer-group
-   neighbor GROUP_UNDER_DELETION remote-as 99999
-   neighbor GROUP_UNDER_DELETION advertisement-interval 0
-   neighbor GROUP_UNDER_DELETION fall-over bfd
-   neighbor 2001:db8:5::1234 remote-as 12345
-   neighbor 2001:db8:5::1234 peer-group GROUP_UNDER_DELETION
-   neighbor 2001:db8:5::1234 description NEIGHBOR_1
-   neighbor 2001:db8:6::1234 remote-as 23456
-   neighbor 2001:db8:6::1234 peer-group GROUP_UNDER_DELETION
-   neighbor 2001:db8:6::1234 description NEIGHBOR_2
+- name: add bgp
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+      exit
+    commit
+    end
+    write
 
-after: |
-  router bgp 65512
-   bgp router-id 10.0.0.1
-   bgp bestpath as-path multipath-relax
-   bgp log-neighbor-changes
-   neighbor GROUP_WITH_NEIGHBORS peer-group
-   neighbor GROUP_WITH_NEIGHBORS remote-as 99999
-   neighbor GROUP_WITH_NEIGHBORS fall-over bfd
-   neighbor 2001:db8:1::1234 remote-as 12345
-   neighbor 2001:db8:1::1234 peer-group LAB-BLEAFS
-   neighbor 2001:db8:1::1234 description NEIGHBOR_1
-   address-family ipv4 vrf TEST_VRF
-   network 10.1.1.0/24
-   neighbor 10.1.1.2 remote-as 65513
-   neighbor 10.1.1.2 activate
-   neighbor 10.1.1.6 remote-as 65515
-   neighbor 10.1.1.6 activate
-   neighbor 10.1.2.3 remote-as 23456
-   neighbor 10.1.2.3 local-as 54321
-   neighbor 10.1.2.3 fall-over bfd
-   neighbor 10.1.2.3 activate
-   neighbor 10.1.2.3 remove-private-AS
-   neighbor 10.1.2.3 maximum-prefix 200 stop-update
-   neighbor 10.1.2.3 route-map SOME_RM out
+- name: del bgp
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+  patch: |
+    conf t
+    no router bgp 4200000000
+    commit
+    end
+    write
 
-patch: |
-  conf t
-  router bgp 65512
-    no address-family ipv6 vrf VRF_UNDER_DELETION
-    no neighbor GROUP_WITH_NEIGHBORS advertisement-interval 0
-    no neighbor 2001:db8:2::1234 remote-as 23456
-    no neighbor 2001:db8::1234 remote-as 1234
-    address-family ipv4 vrf TEST_VRF
-      no network 10.1.2.0/24
-      no neighbor GROUP_UNDER_DELETION remote-as
-      no neighbor GROUP_UNDER_DELETION peer-group
-      no neighbor 10.1.2.3 remote-as 12345
-      no neighbor 10.1.1.4 remote-as 65514
-      neighbor 10.1.1.6 remote-as 65515
-      neighbor 10.1.2.3 remote-as 23456
-      neighbor 10.1.2.3 remove-private-AS
-      neighbor 10.1.2.3 maximum-prefix 200 stop-update
-      neighbor 10.1.2.3 route-map SOME_RM out
-      neighbor 10.1.1.6 activate
-      exit-address-family
-    exit
-  commit
-  end
-  write
+- name: change bgp
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000099
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    no router bgp 4200000000
+    commit
+    router bgp 4200000099
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: add bgp global options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp bestpath as-path multipath-relax
+      bgp log-neighbor-changes
+      bgp graceful-restart
+      bgp auto-policy-soft-reset enable
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        aggregate-address 2001:db8::/33
+        max-paths ebgp 64
+        network 2001:db8:99::/64 route-map RM_NAME
+        network 2001:db8:11::/64
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        bgp bestpath as-path multipath-relax
+        aggregate-address 2001:db8::/33
+        max-paths ebgp 64
+        network 2001:db8:199::/64 route-map RM_NAME
+        network 2001:db8:111::/64
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp bestpath as-path multipath-relax
+      bgp log-neighbor-changes
+      bgp graceful-restart
+      bgp auto-policy-soft-reset enable
+      address-family ipv6 unicast
+        aggregate-address 2001:db8::/33
+        max-paths ebgp 64
+        network 2001:db8:99::/64 route-map RM_NAME
+        network 2001:db8:11::/64
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        aggregate-address 2001:db8::/33
+        bgp bestpath as-path multipath-relax
+        max-paths ebgp 64
+        network 2001:db8:199::/64 route-map RM_NAME
+        network 2001:db8:111::/64
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: del bgp global options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp bestpath as-path multipath-relax
+      bgp log-neighbor-changes
+      bgp graceful-restart
+      bgp auto-policy-soft-reset enable
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        aggregate-address 2001:db8::/33
+        max-paths ebgp 64
+        network 2001:db8:99::/64 route-map RM_NAME
+        network 2001:db8:11::/64
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        aggregate-address 2001:db8::/33
+        max-paths ebgp 64
+        bgp bestpath as-path multipath-relax
+        network 2001:db8:199::/64 route-map RM_NAME
+        network 2001:db8:111::/64
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no bgp bestpath as-path multipath-relax
+      no bgp log-neighbor-changes
+      no bgp graceful-restart
+      no bgp auto-policy-soft-reset enable
+      no bgp router-id
+      address-family ipv6 unicast
+        no aggregate-address 2001:db8::/33
+        no max-paths ebgp
+        no network 2001:db8:99::/64
+        no network 2001:db8:11::/64
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        no aggregate-address 2001:db8::/33
+        no max-paths ebgp
+        no bgp bestpath as-path multipath-relax
+        no network 2001:db8:199::/64
+        no network 2001:db8:111::/64
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: change bgp global options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      bgp router-id 192.0.2.13
+      bgp bestpath as-path multipath-relax
+      bgp log-neighbor-changes
+      bgp graceful-restart
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        max-paths ebgp 64
+        network 2001:db8:99::/64 route-map RM_NAME
+        network 2001:db8:11::/64
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        bgp bestpath as-path multipath-relax
+        max-paths ebgp 64
+        network 2001:db8:199::/64 route-map RM_NAME
+        network 2001:db8:111::/64
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      bgp router-id 192.0.2.99
+      bgp bestpath as-path multipath-relax
+      bgp log-neighbor-changes
+      bgp graceful-restart
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        max-paths ebgp 32
+        network 2001:db8:99::/64 route-map RM_NAME2
+        network 2001:db8:11::/64
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        bgp bestpath as-path multipath-relax
+        max-paths ebgp 32
+        network 2001:db8:199::/64 route-map RM_NAME2
+        network 2001:db8:111::/64
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      bgp router-id 192.0.2.99
+      address-family ipv6 unicast
+        max-paths ebgp 32
+        network 2001:db8:99::/64 route-map RM_NAME2
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        max-paths ebgp 32
+        network 2001:db8:199::/64 route-map RM_NAME2
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: del address-family
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      address-family ipv6 unicast
+        network 2001:db8:10::/64
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        network 2001:db8:22::/64
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000000
+  patch: |
+    conf t
+    router bgp 4200000000
+      no address-family ipv6 unicast
+      no address-family ipv6 vrf VRF_NAME1
+      exit
+    commit
+    end
+    write
+
+- name: add groups, peers in groups, standalone peers
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+  after: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF
+        neighbor 2001:db8::3 description STANDALONE_PEER_VRF
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF
+        neighbor 2001:db8::3 description STANDALONE_PEER_VRF
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: delete group with all his peers
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      neighbor 2001:db8::4 peer-group GROUP_NAME
+      neighbor 2001:db8::4 description INHERITED_ASN_PEER
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        neighbor 2001:db8::4 route-map IMPORT in
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF
+        neighbor 2001:db8::3 description STANDALONE_PEER_VRF
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::3 description STANDALONE_PEER_VRF
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor GROUP_NAME remote-as 4200000010
+      no neighbor GROUP_NAME peer-group
+      address-family ipv6 vrf VRF_NAME1
+        no neighbor GROUP_NAME_VRF remote-as 4200000020
+        no neighbor GROUP_NAME_VRF peer-group
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: delete peer from group
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::2 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME1
+      neighbor 2001:db8::2 description PEER_IN_GROUP_NAME2
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::31 remote-as 4200000003
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::31 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF2
+        neighbor 2001:db8::31 description PEER_IN_GROUP_NAME_VRF1
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME1
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF2
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 vrf VRF_NAME1
+        no neighbor 2001:db8::31 remote-as 4200000003
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: delete standalone peer
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 4200000102
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      neighbor 2001:db8::2 description STANDALONE_PEER
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 4200000009
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF
+        neighbor 2001:db8::3 description STANDALONE_PEER_VRF
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 vrf VRF_NAME1
+        no neighbor 2001:db8::3 remote-as 4200000003
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: change asn for group with peers
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000010
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME1
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000020
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF2
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000019
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME1
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000029
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF2
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor GROUP_NAME remote-as 4200000010
+      no neighbor GROUP_NAME peer-group
+      commit
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000019
+      neighbor GROUP_NAME local-as 4200000110
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::1 remote-as 4200000011
+      neighbor 2001:db8::1 peer-group GROUP_NAME
+      neighbor 2001:db8::1 description PEER_IN_GROUP_NAME1
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME capability graceful-restart
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        no neighbor GROUP_NAME_VRF remote-as 4200000020
+        no neighbor GROUP_NAME_VRF peer-group
+        commit
+        neighbor GROUP_NAME_VRF peer-group
+        neighbor GROUP_NAME_VRF remote-as 4200000029
+        neighbor GROUP_NAME_VRF local-as 4200000120
+        neighbor GROUP_NAME_VRF activate
+        neighbor GROUP_NAME_VRF description GROUP_VRF
+        neighbor 2001:db8::21 remote-as 4200000021
+        neighbor 2001:db8::21 peer-group GROUP_NAME_VRF
+        neighbor 2001:db8::21 description PEER_IN_GROUP_NAME_VRF2
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: change asn for peer in group
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000999
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::21 remote-as 4200000002
+      neighbor 2001:db8::21 peer-group GROUP_NAME
+      neighbor 2001:db8::21 description NAME
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME maximum-prefix 150 stop-update
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor GROUP_NAME peer-group
+      neighbor GROUP_NAME remote-as 4200000999
+      neighbor GROUP_NAME description GROUP
+      neighbor 2001:db8::21 remote-as 4200000022
+      neighbor 2001:db8::21 peer-group GROUP_NAME
+      neighbor 2001:db8::21 description NAME
+      address-family ipv6 unicast
+        neighbor GROUP_NAME activate
+        neighbor GROUP_NAME maximum-prefix 150 stop-update
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::21 remote-as 4200000002
+      commit
+      neighbor 2001:db8::21 remote-as 4200000022
+      neighbor 2001:db8::21 peer-group GROUP_NAME
+      neighbor 2001:db8::21 description NAME
+      exit
+    commit
+    end
+    write
+
+- name: change asn for standalone peer
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::21 remote-as 4200000002
+      neighbor 2001:db8::21 local-as 4200000022
+      neighbor 2001:db8::21 description NAME
+      address-family ipv6 unicast
+        neighbor 2001:db8::21 activate
+        neighbor 2001:db8::21 maximum-prefix 150 stop-update
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::21 remote-as 4200000009
+      neighbor 2001:db8::21 local-as 4200000022
+      neighbor 2001:db8::21 description NAME
+      address-family ipv6 unicast
+        neighbor 2001:db8::21 activate
+        neighbor 2001:db8::21 maximum-prefix 150 stop-update
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::21 remote-as 4200000002
+      commit
+      neighbor 2001:db8::21 remote-as 4200000009
+      neighbor 2001:db8::21 local-as 4200000022
+      neighbor 2001:db8::21 description NAME
+      address-family ipv6 unicast
+        neighbor 2001:db8::21 activate
+        neighbor 2001:db8::21 maximum-prefix 150 stop-update
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: add peer options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65512
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 65512 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      neighbor 2001:db8::2 fall-over bfd
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce10
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        neighbor 2001:db8::2 route-map RM_NAME in
+        neighbor 2001:db8::2 route-map RM_NAME out
+        neighbor 2001:db8::2 maximum-prefix 150 stop-update
+        neighbor 2001:db8::2 default-originate
+        neighbor 2001:db8::2 remove-private-AS
+        no neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65512 replace-as
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER
+        neighbor 2001:db8::3 advertisement-interval 0
+        neighbor 2001:db8::3 fall-over bfd
+        neighbor 2001:db8::3 shutdown
+        neighbor 2001:db8::3 update-source ce10
+        neighbor 2001:db8::3 capability graceful-restart
+        neighbor 2001:db8::3 route-map RM_NAME in
+        neighbor 2001:db8::3 route-map RM_NAME out
+        neighbor 2001:db8::3 maximum-prefix 150 stop-update
+        neighbor 2001:db8::3 default-originate
+        neighbor 2001:db8::3 remove-private-AS
+        no neighbor 2001:db8::3 send-community extended
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor 2001:db8::2 local-as 65512 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      neighbor 2001:db8::2 fall-over bfd
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce10
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 capability graceful-restart
+        neighbor 2001:db8::2 route-map RM_NAME in
+        neighbor 2001:db8::2 route-map RM_NAME out
+        neighbor 2001:db8::2 maximum-prefix 150 stop-update
+        neighbor 2001:db8::2 default-originate
+        neighbor 2001:db8::2 remove-private-AS
+        no neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 local-as 65512 replace-as
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER
+        neighbor 2001:db8::3 advertisement-interval 0
+        neighbor 2001:db8::3 fall-over bfd
+        neighbor 2001:db8::3 shutdown
+        neighbor 2001:db8::3 update-source ce10
+        neighbor 2001:db8::3 capability graceful-restart
+        neighbor 2001:db8::3 route-map RM_NAME in
+        neighbor 2001:db8::3 route-map RM_NAME out
+        neighbor 2001:db8::3 maximum-prefix 150 stop-update
+        neighbor 2001:db8::3 default-originate
+        neighbor 2001:db8::3 remove-private-AS
+        no neighbor 2001:db8::3 send-community extended
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: del peer options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 65512 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      neighbor 2001:db8::2 fall-over bfd
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce10
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        neighbor 2001:db8::2 route-map RM_NAME in
+        neighbor 2001:db8::2 route-map RM_NAME out
+        neighbor 2001:db8::2 maximum-prefix 150 stop-update
+        neighbor 2001:db8::2 default-originate
+        neighbor 2001:db8::2 remove-private-AS
+        no neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65512 replace-as
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER
+        neighbor 2001:db8::3 advertisement-interval 0
+        neighbor 2001:db8::3 fall-over bfd
+        neighbor 2001:db8::3 shutdown
+        neighbor 2001:db8::3 update-source ce10
+        neighbor 2001:db8::3 capability graceful-restart
+        neighbor 2001:db8::3 route-map RM_NAME in
+        neighbor 2001:db8::3 route-map RM_NAME out
+        neighbor 2001:db8::3 maximum-prefix 150 stop-update
+        neighbor 2001:db8::3 default-originate
+        neighbor 2001:db8::3 remove-private-AS
+        no neighbor 2001:db8::3 send-community extended
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65512
+        neighbor 2001:db8::3 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      no neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      no neighbor 2001:db8::2 advertisement-interval
+      no neighbor 2001:db8::2 fall-over bfd
+      no neighbor 2001:db8::2 shutdown
+      no neighbor 2001:db8::2 update-source
+      no neighbor 2001:db8::2 local-as 65512
+      address-family ipv6 unicast
+        no neighbor 2001:db8::2 capability graceful-restart
+        no neighbor 2001:db8::2 route-map RM_NAME in
+        no neighbor 2001:db8::2 route-map RM_NAME out
+        no neighbor 2001:db8::2 maximum-prefix 150
+        no neighbor 2001:db8::2 default-originate
+        no neighbor 2001:db8::2 remove-private-AS
+        neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        no neighbor 2001:db8::3 description NAME_STAND_VRF_PEER
+        no neighbor 2001:db8::3 advertisement-interval
+        no neighbor 2001:db8::3 fall-over bfd
+        no neighbor 2001:db8::3 shutdown
+        no neighbor 2001:db8::3 update-source
+        no neighbor 2001:db8::3 capability graceful-restart
+        no neighbor 2001:db8::3 route-map RM_NAME in
+        no neighbor 2001:db8::3 route-map RM_NAME out
+        no neighbor 2001:db8::3 maximum-prefix 150
+        no neighbor 2001:db8::3 default-originate
+        no neighbor 2001:db8::3 remove-private-AS
+        neighbor 2001:db8::3 send-community extended
+        no neighbor 2001:db8::3 local-as 65512 replace-as
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: change peer options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 65512 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER
+      neighbor 2001:db8::2 advertisement-interval 0
+      neighbor 2001:db8::2 fall-over bfd
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce10
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        neighbor 2001:db8::2 route-map RM_NAME in
+        neighbor 2001:db8::2 route-map RM_NAME out
+        neighbor 2001:db8::2 maximum-prefix 150 stop-update
+        neighbor 2001:db8::2 default-originate
+        neighbor 2001:db8::2 remove-private-AS
+        no neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65512 replace-as
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER
+        neighbor 2001:db8::3 advertisement-interval 0
+        neighbor 2001:db8::3 fall-over bfd
+        neighbor 2001:db8::3 shutdown
+        neighbor 2001:db8::3 update-source ce10
+        neighbor 2001:db8::3 capability graceful-restart
+        neighbor 2001:db8::3 route-map RM_NAME in
+        neighbor 2001:db8::3 route-map RM_NAME out
+        neighbor 2001:db8::3 maximum-prefix 150 stop-update
+        neighbor 2001:db8::3 default-originate
+        neighbor 2001:db8::3 remove-private-AS
+        no neighbor 2001:db8::3 send-community extended
+        exit-address-family
+  after: |
+    router bgp 4200000000
+      neighbor 2001:db8::2 remote-as 4200000002
+      neighbor 2001:db8::2 local-as 65513 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER2
+      neighbor 2001:db8::2 advertisement-interval 10
+      neighbor 2001:db8::2 fall-over bfd
+      neighbor 2001:db8::2 shutdown
+      neighbor 2001:db8::2 update-source ce19
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 activate
+        neighbor 2001:db8::2 capability graceful-restart
+        neighbor 2001:db8::2 route-map RM_NAME2 in
+        neighbor 2001:db8::2 route-map RM_NAME2 out
+        neighbor 2001:db8::2 maximum-prefix 200 stop-update
+        neighbor 2001:db8::2 default-originate
+        neighbor 2001:db8::2 remove-private-AS
+        no neighbor 2001:db8::2 send-community extended
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 remote-as 4200000003
+        neighbor 2001:db8::3 local-as 65513 replace-as
+        neighbor 2001:db8::3 activate
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER2
+        neighbor 2001:db8::3 advertisement-interval 10
+        neighbor 2001:db8::3 fall-over bfd
+        neighbor 2001:db8::3 shutdown
+        neighbor 2001:db8::3 update-source ce19
+        neighbor 2001:db8::3 capability graceful-restart
+        neighbor 2001:db8::3 route-map RM_NAME2 in
+        neighbor 2001:db8::3 route-map RM_NAME2 out
+        neighbor 2001:db8::3 maximum-prefix 200 stop-update
+        neighbor 2001:db8::3 default-originate
+        neighbor 2001:db8::3 remove-private-AS
+        no neighbor 2001:db8::3 send-community extended
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200000000
+      neighbor 2001:db8::2 local-as 65513 replace-as
+      neighbor 2001:db8::2 description NAME_STANDALONE_PEER2
+      neighbor 2001:db8::2 advertisement-interval 10
+      neighbor 2001:db8::2 update-source ce19
+      address-family ipv6 unicast
+        neighbor 2001:db8::2 route-map RM_NAME2 in
+        neighbor 2001:db8::2 route-map RM_NAME2 out
+        neighbor 2001:db8::2 maximum-prefix 200 stop-update
+        exit-address-family
+      address-family ipv6 vrf VRF_NAME1
+        neighbor 2001:db8::3 local-as 65513 replace-as
+        neighbor 2001:db8::3 description NAME_STAND_VRF_PEER2
+        neighbor 2001:db8::3 advertisement-interval 10
+        neighbor 2001:db8::3 update-source ce19
+        neighbor 2001:db8::3 route-map RM_NAME2 in
+        neighbor 2001:db8::3 route-map RM_NAME2 out
+        neighbor 2001:db8::3 maximum-prefix 200 stop-update
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: move last peers to another group
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200001009
+      neighbor TEST_GROUP peer-group
+      neighbor TEST_GROUP remote-as 4200000999
+      neighbor TEST_GROUP fall-over bfd
+      neighbor TEST_GROUP advertisement-interval 0
+      neighbor 2001:db8:1::1 remote-as 4200001010
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 remote-as 4200001011
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP activate
+        exit-address-family
+  after: |
+    router bgp 4200001009
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor TEST_GROUP_2 fall-over bfd
+      neighbor TEST_GROUP_2 advertisement-interval 0
+      neighbor 2001:db8:1::1 remote-as 4200001010
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 remote-as 4200001011
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_2 activate
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200001009
+      no neighbor TEST_GROUP remote-as 4200000999
+      no neighbor TEST_GROUP peer-group
+      commit
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor TEST_GROUP_2 fall-over bfd
+      neighbor TEST_GROUP_2 advertisement-interval 0
+      neighbor 2001:db8:1::1 remote-as 4200001010
+      neighbor 2001:db8:2::1 remote-as 4200001011
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_2 activate
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: detach peers without reassignment commits once
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 65512
+      neighbor GROUP peer-group
+      neighbor GROUP remote-as 65001
+      neighbor 2001:db8::1 peer-group GROUP
+      neighbor 2001:db8::2 peer-group GROUP
+  after: |
+    router bgp 65512
+      neighbor GROUP peer-group
+      neighbor GROUP remote-as 65001
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8::1 peer-group GROUP
+      no neighbor 2001:db8::2 peer-group GROUP
+      commit
+      exit
+    commit
+    end
+    write
+
+- name: move one peer while group remains
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP
+
+  after: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor TEST_GROUP_2 peer-group
+     neighbor TEST_GROUP_2 remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:2::1 peer-group TEST_GROUP
+      commit
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      exit
+    commit
+    end
+    write
+
+- name: move peers to group ASN reapplies descriptions and AF options
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 4200001009
+      neighbor TEST_GROUP peer-group
+      neighbor TEST_GROUP remote-as 4200000999
+      neighbor TEST_GROUP fall-over bfd
+      neighbor TEST_GROUP advertisement-interval 0
+      neighbor 2001:db8:1::1 remote-as 4200001010
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 remote-as 4200001011
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP activate
+        neighbor 2001:db8:1::1 route-map IMPORT in
+        exit-address-family
+  after: |
+    router bgp 4200001009
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor TEST_GROUP_2 fall-over bfd
+      neighbor TEST_GROUP_2 advertisement-interval 0
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_2 activate
+        neighbor 2001:db8:1::1 route-map IMPORT in
+        exit-address-family
+  patch: |
+    conf t
+    router bgp 4200001009
+      no neighbor TEST_GROUP remote-as 4200000999
+      no neighbor TEST_GROUP peer-group
+      commit
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor TEST_GROUP_2 fall-over bfd
+      neighbor TEST_GROUP_2 advertisement-interval 0
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:1::1 description TEST_SPINE_1
+      neighbor 2001:db8:2::1 description TEST_SPINE_2
+      address-family ipv6 unicast
+        neighbor TEST_GROUP_2 activate
+        neighbor 2001:db8:1::1 route-map IMPORT in
+        exit-address-family
+      exit
+    commit
+    end
+    write
+
+- name: move one peer to another group require commit
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP
+     neighbor 2001:db8:1::1 description STAYS
+     neighbor 2001:db8:2::1 description MOVES
+  after: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor TEST_GROUP_2 peer-group
+     neighbor TEST_GROUP_2 remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+     neighbor 2001:db8:1::1 description STAYS
+     neighbor 2001:db8:2::1 description MOVES
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:2::1 peer-group TEST_GROUP
+      commit
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 description MOVES
+      exit
+    commit
+    end
+    write
+
+- name: move many peers to another group require only one commit
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP
+     neighbor 2001:db8:3::1 peer-group TEST_GROUP
+     neighbor 2001:db8:4::1 peer-group TEST_GROUP
+     neighbor 2001:db8:1::1 description MOVES
+     neighbor 2001:db8:2::1 description MOVES
+     neighbor 2001:db8:3::1 description MOVES
+     neighbor 2001:db8:4::1 description STAYS
+  after: |
+    router bgp 65512
+     neighbor TEST_GROUP peer-group
+     neighbor TEST_GROUP remote-as 4200000999
+     neighbor TEST_GROUP_2 peer-group
+     neighbor TEST_GROUP_2 remote-as 4200000999
+     neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+     neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+     neighbor 2001:db8:3::1 peer-group TEST_GROUP_2
+     neighbor 2001:db8:4::1 peer-group TEST_GROUP
+     neighbor 2001:db8:1::1 description MOVES
+     neighbor 2001:db8:2::1 description MOVES
+     neighbor 2001:db8:3::1 description MOVES
+     neighbor 2001:db8:4::1 description STAYS
+  patch: |
+    conf t
+    router bgp 65512
+      no neighbor 2001:db8:1::1 peer-group TEST_GROUP
+      no neighbor 2001:db8:2::1 peer-group TEST_GROUP
+      no neighbor 2001:db8:3::1 peer-group TEST_GROUP
+      commit
+      neighbor TEST_GROUP_2 peer-group
+      neighbor TEST_GROUP_2 remote-as 4200000999
+      neighbor 2001:db8:1::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:2::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:3::1 peer-group TEST_GROUP_2
+      neighbor 2001:db8:1::1 description MOVES
+      neighbor 2001:db8:2::1 description MOVES
+      neighbor 2001:db8:3::1 description MOVES
+      exit
+    commit
+    end
+    write

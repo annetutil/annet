@@ -115,8 +115,7 @@ class Fetcher(abc.ABC):
 
 
 def get_fetcher() -> Fetcher:
-    connectors = fetcher_connector.get_all()
-    fetcher, _ = get_connector_from_config("fetcher", connectors)
+    fetcher, _ = get_connector_from_config("fetcher", fetcher_connector.get_all, expected_type=Fetcher)
     return fetcher
 
 
@@ -145,8 +144,7 @@ class DeployDriver(abc.ABC):
 
 
 def get_deployer() -> DeployDriver:
-    connectors = driver_connector.get_all()
-    deployer, _ = get_connector_from_config("deployer", connectors)
+    deployer, _ = get_connector_from_config("deployer", driver_connector.get_all, expected_type=DeployDriver)
     return deployer
 
 
@@ -198,6 +196,7 @@ def make_cmd_params(rule: DeployRule) -> Dict[str, Any]:
         return {
             "questions": qa_list,
             "timeout": rule["attrs"]["timeout"],
+            "read_timeout": rule["attrs"].get("read_timeout"),
             "delay_after": rule["attrs"].get("delay_after", 0.0),
             "suppress_errors": rule["attrs"]["suppress_errors"],
         }
@@ -224,7 +223,7 @@ def fill_cmd_params(rules: DeployRulebook, cmd: Command) -> None:
         if cmd.timeout is None:
             cmd.timeout = cmd_params["timeout"]
         if cmd.read_timeout is None:
-            cmd.read_timeout = cmd.timeout
+            cmd.read_timeout = cmd_params.get("read_timeout") or cmd.timeout
         if "suppress_errors" in cmd_params:
             cmd.suppress_errors |= cmd_params["suppress_errors"]
 

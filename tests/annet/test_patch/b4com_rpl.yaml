@@ -1,43 +1,107 @@
-vendor: b4com
-before: |
-  ip prefix-list RFC1918
-    seq 5 deny 10.0.0.0/8
-    seq 10 permit 192.168.0.0/16
-    seq 15 permit 224.0.0.0/4 le 32
-    exit
-after: |
-  ip prefix-list RFC1918
-    seq 5 deny 10.0.0.0/8
-    seq 10 permit 192.168.0.0/16
-    seq 15 permit 172.16.0.0/12
-    exit
-  route-map RM_FROM_PEER_IN permit 5
-    match ip address prefix-list RFC1918
-    exit
-  route-map RM_FROM_PEER_IN permit 10
-    match community CL_FROM_PEER_IN
-    exit
-  route-map RM_FROM_PEER_OUT permit 5
-    match ip address prefix-list RFC1918
-    exit
-  ip community-list standard CL_FROM_PEER_IN permit 12345:4321
+- name: 4100_change_prefix_list_seq
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    ip prefix-list RFC1918
+      seq 5 deny 10.0.0.0/8
+      seq 10 permit 192.168.0.0/16
+      seq 15 permit 224.0.0.0/4 le 32
+      exit
+  after: |
+    ip prefix-list RFC1918
+      seq 5 deny 10.0.0.0/8
+      seq 10 permit 192.168.0.0/16
+      seq 15 permit 172.16.0.0/12
+      exit
+    route-map RM_FROM_PEER_IN permit 5
+      match ip address prefix-list RFC1918
+      exit
+    route-map RM_FROM_PEER_IN permit 10
+      match community CL_FROM_PEER_IN
+      exit
+    route-map RM_FROM_PEER_OUT permit 5
+      match ip address prefix-list RFC1918
+      exit
+    ip community-list standard CL_FROM_PEER_IN permit 64512:4321
+  patch: |
+    conf t
+    ip prefix-list RFC1918
+      no seq 15 permit 224.0.0.0/4
+      seq 15 permit 172.16.0.0/12
+      exit
+    route-map RM_FROM_PEER_IN permit 5
+      match ip address prefix-list RFC1918
+      exit
+    route-map RM_FROM_PEER_IN permit 10
+      match community CL_FROM_PEER_IN
+      exit
+    route-map RM_FROM_PEER_OUT permit 5
+      match ip address prefix-list RFC1918
+      exit
+    ip community-list standard CL_FROM_PEER_IN permit 64512:4321
+    commit
+    end
+    write
 
-patch: |
-  conf t
-  ip prefix-list RFC1918
-    no seq 15 permit 224.0.0.0/4
-    seq 15 permit 172.16.0.0/12
-    exit
-  route-map RM_FROM_PEER_IN permit 5
-    match ip address prefix-list RFC1918
-    exit
-  route-map RM_FROM_PEER_IN permit 10
-    match community CL_FROM_PEER_IN
-    exit
-  route-map RM_FROM_PEER_OUT permit 5
-    match ip address prefix-list RFC1918
-    exit
-  ip community-list standard CL_FROM_PEER_IN permit 12345:4321
-  commit
-  end
-  write
+- name: 2100_add_ipv6_prefix_list_multiple_seq
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 15 permit 2001:db8:31:1200::/56 le 64
+  patch: |
+    conf t
+    ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 15 permit 2001:db8:31:1200::/56 le 64
+    end
+    write
+
+- name: 2100_del_ipv6_prefix_list_multiple_seq
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 15 permit 2001:db8:31:1200::/56 le 64
+  after: |
+  patch: |
+    conf t
+    no ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+    no ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+    no ipv6 prefix-list TEST_PREFIXES seq 15 permit 2001:db8:31:1200::/56 le 64
+    end
+    write
+
+- name: 2100_add_seq_to_existing_prefix_list
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+  after: |
+    ipv6 prefix-list TEST_PREFIXES seq 5 permit 2001:db8:31:200::/56 le 64
+    ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+  patch: |
+    conf t
+    ipv6 prefix-list TEST_PREFIXES seq 10 permit 2001:db8:31:e00::/56 le 64
+    end
+    write
+
+- name: 2100_add_route_map
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+  after: |
+    ipv6 prefix-list TEST_LOOPBACKS seq 5 permit 2001:db8:31:809::/64 le 128
+    route-map TEST_REDISTRIBUTE permit 10
+      match ipv6 address prefix-list TEST_LOOPBACKS
+  patch: |
+    conf t
+    ipv6 prefix-list TEST_LOOPBACKS seq 5 permit 2001:db8:31:809::/64 le 128
+    route-map TEST_REDISTRIBUTE permit 10
+      match ipv6 address prefix-list TEST_LOOPBACKS
+      exit
+    end
+    write

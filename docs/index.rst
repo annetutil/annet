@@ -19,7 +19,7 @@ List of supported Network Operation Systems:
 +----------+---------------------------+------------------------------------------------------------------------------+
 | Arista   | EOS                       | Yes                                                                          |
 +----------+---------------------------+------------------------------------------------------------------------------+
-| Nokia    | TiMOS                     | No                                                                           |
+| Nokia    | SR OS (MD-CLI)            | No                                                                    |
 +----------+---------------------------+------------------------------------------------------------------------------+
 | Mikrotik | RouterOS                  | No                                                                           |
 +----------+---------------------------+------------------------------------------------------------------------------+
@@ -51,7 +51,6 @@ Usage help can be obtained by calling ``annet -h`` or for a specific command, su
    :caption: Basic usage:
 
    usage/install.rst
-   usage/tutorial.rst
    usage/cli.rst
    usage/config.rst
    usage/gen.rst

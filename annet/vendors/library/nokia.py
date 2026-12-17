@@ -16,9 +16,13 @@ class NokiaVendor(AbstractVendor):
     ) -> tuple[CommandList, CommandList]:
         before, after = CommandList(), CommandList()
 
-        before.add_cmd(Command("configure private"))
+        before.add_cmd(Command("edit-config private"))
         if do_commit:
-            after.add_cmd(Command("commit"))
+            after.add_cmd(Command("commit", timeout=30, read_timeout=30))
+        # a command ending on a list entry (prefix, member, entry N...) leaves the session inside it,
+        # quit-config is not allowed there - go back to the top of the edit-config context first
+        after.add_cmd(Command("exit all"))
+        after.add_cmd(Command("quit-config"))
 
         return before, after
 
@@ -41,4 +45,4 @@ class NokiaVendor(AbstractVendor):
         return ""
 
     def diff(self, order: bool) -> str:
-        return "annet.rulebook.juniper.ordered_diff" if order else "annet.rulebook.juniper.default_diff"
+        return "annet.rulebook.nokia.ordered_diff" if order else "annet.rulebook.nokia.default_diff"

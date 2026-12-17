@@ -1,0 +1,37 @@
+- name: 4100_storm_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+  after: |
+    interface ce10
+      storm-control broadcast 1 mbps
+      storm-control multicast 1 mbps
+  patch: |
+    conf t
+    interface ce10
+      storm-control broadcast 1 mbps
+      storm-control multicast 1 mbps
+      exit
+    commit
+    end
+    write
+
+- name: 4100_storm_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      storm-control broadcast 1 mbps
+      storm-control multicast 1 mbps
+  after: |
+    interface ce10
+  patch: |
+    conf t
+    interface ce10
+      no storm-control broadcast
+      no storm-control multicast
+      exit
+    commit
+    end
+    write

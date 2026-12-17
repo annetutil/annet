@@ -512,6 +512,10 @@ Deploy params
      - Effect
    * - ``%timeout=``
      - how long to wait for the command to finish, in seconds (default ``30``)
+   * - ``%read_timeout=``
+     - maximum time in seconds to wait between chunks of device output; the timer resets when
+       more output arrives; (default: the transport's own read timeout; gnetcli currently uses
+       ``10`` seconds)
    * - ``%send_nl``
      - whether to send a newline after the answer (default ``true``; set on a ``dialog:`` line)
    * - ``%suppress_errors``
@@ -530,6 +534,7 @@ Example putting several of these together:
     commit %timeout=180
     no snmp-server sysobjectid type stack-oid %suppress_errors
     port mode 200GE interface * %timeout=40 %suppress_errors
+    using hundredgige %read_timeout=25
 
 An ``%apply_logic`` function returns two command lists — commands to run *before* and *after* the
 patch:
@@ -816,6 +821,9 @@ Deploy (``.deploy``) params
      - answer the device prompt ``q`` with ``a`` (``/regex/`` for a regex question)
    * - ``%timeout=``
      - seconds to wait for the command (default ``30``)
+   * - ``%read_timeout=``
+     - maximum seconds to wait between chunks of device output; resets whenever new output
+       arrives (default: transport-specific; gnetcli currently uses ``10`` seconds)
    * - ``%send_nl``
      - send a trailing newline with the answer (default ``true``)
    * - ``%suppress_errors``

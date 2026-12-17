@@ -78,16 +78,17 @@ class DeviceGenerators:
                     yield gen
 
     def for_devices(self, devices: Iterable[Device]) -> "DeviceGenerators":
+        """Select generators for the devices, dropping those that do not support a device."""
         result = DeviceGenerators()
         for device in devices:
             if device in self.partial:
-                result.partial[device] = self.partial[device]
+                result.partial[device] = generators.filter_supported(self.partial[device], device)
             if device in self.ref:
-                result.ref[device] = self.ref[device]
+                result.ref[device] = generators.filter_supported(self.ref[device], device)
             if device in self.entire:
-                result.entire[device] = self.entire[device]
+                result.entire[device] = generators.filter_supported(self.entire[device], device)
             if device in self.json_fragment:
-                result.json_fragment[device] = self.json_fragment[device]
+                result.json_fragment[device] = generators.filter_supported(self.json_fragment[device], device)
         return result
 
     def file_gens(self, device: Any) -> Iterator[Union[Entire, JSONFragment]]:
@@ -267,6 +268,7 @@ def _old_new_per_device(ctx: OldNewDeviceContext, device: Device, filterer: Filt
         res = generators.run_file_generators(
             ctx.gens.file_gens(device),
             device,
+            use_acl=not ctx.args.no_acl,
         )
 
         entire_results = res.entire_results

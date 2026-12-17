@@ -1,0 +1,243 @@
+- name: 4100_lag_member_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+  after: |
+    interface ce10
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface ce10
+      channel-group 1 mode active
+      exit
+    commit
+    end
+    write
+
+- name: 4100_lag_member_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      channel-group 1 mode active
+  after: |
+    interface ce10
+  patch: |
+    conf t
+    interface ce10
+      no channel-group
+      exit
+    commit
+    end
+    write
+
+- name: 2100_lag_member_adding
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+  after: |
+    interface eth-0-1
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface eth-0-1
+      channel-group 1 mode active
+      exit
+    end
+    write
+
+- name: 2100_lag_member_removing
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      channel-group 1 mode active
+  after: |
+    interface eth-0-1
+  patch: |
+    conf t
+    interface eth-0-1
+      no channel-group
+      exit
+    end
+    write
+
+
+- name: 4100_access_vlan_to_lag_change_vlan
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 20
+  after: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 30
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface ce10
+      switchport access vlan 30
+      channel-group 1 mode active
+      exit
+    commit
+    end
+    write
+
+- name: 2100_access_vlan_to_lag_change_vlan
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      switchport mode access
+      switchport access vlan 20
+  after: |
+    interface eth-0-1
+      switchport mode access
+      switchport access vlan 30
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface eth-0-1
+      switchport access vlan 30
+      channel-group 1 mode active
+      exit
+    end
+    write
+
+- name: 4100_l3_to_lag
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      ip address 192.0.2.12/24
+      ipv6 address 2001:db8:3000::12/64
+  after: |
+    interface ce10
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface ce10
+      no ipv6 address 2001:db8:3000::12/64
+      no ip address 192.0.2.12/24
+      commit
+      channel-group 1 mode active
+      exit
+    commit
+    end
+    write
+
+- name: 2100_l3_to_lag
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      ip address 192.0.2.169/31
+      ipv6 address 2001:db8:30:90db::2/64
+  after: |
+    interface eth-0-1
+      channel-group 1 mode active
+  patch: |
+    conf t
+    interface eth-0-1
+      no ipv6 address 2001:db8:30:90db::2/64
+      no ip address 192.0.2.169/31
+      channel-group 1 mode active
+      exit
+    end
+    write
+
+- name: 4100_lag_to_l2
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      channel-group 1 mode active
+  after: |
+    interface ce10
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 10
+  patch: |
+    conf t
+    interface ce10
+      no channel-group
+      switchport
+      bridge-group 1
+      switchport mode access
+      switchport access vlan 10
+      exit
+    commit
+    end
+    write
+
+- name: 2100_lag_to_l2
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      channel-group 1 mode active
+  after: |
+    interface eth-0-1
+      switchport mode access
+      switchport access vlan 10
+  patch: |
+    conf t
+    interface eth-0-1
+      no channel-group
+      switchport mode access
+      switchport access vlan 10
+      exit
+    end
+    write
+
+- name: 4100_lag_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    interface ce10
+      channel-group 1 mode active
+  after: |
+    interface ce10
+      ip address 192.0.2.12/24
+      ipv6 address 2001:db8:3000::12/64
+  patch: |
+    conf t
+    interface ce10
+      no channel-group
+      ip address 192.0.2.12/24
+      ipv6 address 2001:db8:3000::12/64
+      exit
+    commit
+    end
+    write
+
+- name: 2100_lag_to_l3
+  vendor: b4com
+  hw: B4com B4T-CS2148P
+  before: |
+    interface eth-0-1
+      channel-group 1 mode active
+  after: |
+    interface eth-0-1
+      mtu 9216
+      ip address 192.0.2.169/31
+      ipv6 address 2001:db8:30:90db::2/64
+  patch: |
+    conf t
+    interface eth-0-1
+      no channel-group
+      ip address 192.0.2.169/31
+      ipv6 address 2001:db8:30:90db::2/64
+      mtu 9216
+      exit
+    end
+    write

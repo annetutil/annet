@@ -3,14 +3,17 @@
 # - If a command starts with undo and the %order_reverse parameter is set, the command is treated
 #   as a reverse one, but takes its place among the direct ones where specified.
 
-# Features must be enabled first
+# Apply breakout changes before configuring interfaces.
+port * breakout
+no port * breakout %order_reverse
+commit
+# Enable features before configuring their settings.
 feature %order_reverse
 hostname
 clock ~
 logging
 ntp enable
 ntp server
-# The commands and their order have to be listed below
 no key %order_reverse
 no username %order_reverse
 no rsa %order_reverse
@@ -25,10 +28,29 @@ ip vrf
 ip domain-lookup
 ip route
 ipv6 route
-interface *
+%if hw.B4com.CS2148P:
+interface */vlan\d+$/
+    shutdown
     description
     ip vrf forwarding
-    ipv6 address
+    ipv6 nd ~
+    ipv6 dhcp ~
+    ip address ~
+    ipv6 address ~
+    dhcp relay information trusted
+    dhcp-server *
+    mtu
+%endif
+interface */vlan1\.[0-9\/]+$/
+    shutdown
+    description
+    ip vrf forwarding ~
+    commit                                          %order_reverse
+    ipv6 nd ~
+    ipv6 dhcp ~
+    ip address ~
+    ip dhcp ~
+    ipv6 address ~
     mtu
     lldp-agent
         set lldp
@@ -36,26 +58,131 @@ interface *
         dcbx
         exit
     sflow
+interface */(po(-0-)?)[0-9\/]+(\.\d+)?$/
+    shutdown
+    description
+    ip vrf forwarding ~
+    commit                                          %order_reverse
+    ipv6 nd ~
+    ipv6 dhcp ~
+    ip address ~
+    ip dhcp ~
+    ipv6 address ~
+    lldp-agent
+        set lldp
+        lldp tlv
+        dcbx
+        exit
+    sflow
+    switchport
+    bridge-group *
+    switchport mode *
+    switchport access vlan *
+    switchport trunk allowed vlan
+    mtu
+interface */(ce|xe|cd|eth(-0-)?)[0-9\/]+(\.\d+)?$/
+    shutdown
+    description
+    ip vrf forwarding ~
+    commit                                          %order_reverse
+    ipv6 nd ~
+    ipv6 dhcp ~
+    ip address ~
+    ipv6 address ~
+    lldp-agent
+        set lldp
+        lldp tlv
+        dcbx
+        exit
+    sflow
+    switchport
+    bridge-group *
+    switchport mode *
+    switchport access vlan *
+    switchport trunk allowed vlan
+    mtu
+    channel-group
+%if hw.B4com.CS2148P:
+interface */(agg(-0-)?)[0-9\/]+(\.\d+)?$/
+    shutdown
+    description
+    ip vrf forwarding ~
+    ipv6 nd ~
+    ipv6 dhcp ~
+    ip address ~
+    ipv6 address ~
+    lldp-agent
+        set lldp
+        lldp tlv
+        dcbx
+        exit
+    sflow
+    switchport
+    switchport mode *
+    switchport access vlan *
+    switchport trunk allowed vlan
+    mtu
+%endif
 ip community-list
+%if not hw.B4com.CS2148P:
 router bgp *
+    bgp router-id
     bgp ~
-    neighbor * fall-over bfd
-    neighbor * advertisement-interval *
-    neighbor */[0-9a-fA-F\.\:]+/ peer-group %order_reverse
-    neighbor */[0-9a-fA-F\.\:]+/ remote-as  %order_reverse
-    neighbor */(\w+_?-?)+/ peer-group       %order_reverse
-    neighbor */(\w+_?-?)+/ remote-as        %order_reverse
-    neighbor * description *
+    neighbor */(\w+_?-?)+/ peer-group
+    neighbor */(\w+_?-?)+/ remote-as *
+    neighbor */(\w+_?-?)+/ local-as ~
+    neighbor */(\w+_?-?)+/ ~
+    neighbor */[0-9a-fA-F\.\:]+/ remote-as *
+    neighbor */[0-9a-fA-F\.\:]+/ local-as ~
+    neighbor */[0-9a-fA-F\.\:]+/ peer-group *
+    neighbor */[0-9a-fA-F\.\:]+/ ~
     network *
     address-family ~
+        bgp ~
+        redistribute connected ~
         max-paths ebgp *
-        neighbor * fall-over bfd
-        neighbor * advertisement-interval *
-        neighbor */[0-9a-fA-F\.\:]+/ peer-group  %order_reverse
-        neighbor */[0-9a-fA-F\.\:]+/ remote-as   %order_reverse
-        neighbor */(\w+_?-?)+/ peer-group        %order_reverse
-        neighbor */(\w+_?-?)+/ remote-as         %order_reverse
-        neighbor * description *
-        neighbor * activate
+        neighbor */(\w+_?-?)+/ peer-group
+        neighbor */(\w+_?-?)+/ remote-as *
+        neighbor */(\w+_?-?)+/ local-as ~
+        neighbor */(\w+_?-?)+/ activate
+        neighbor */(\w+_?-?)+/ ~
+        neighbor */[0-9a-fA-F\.\:]+/ remote-as *
+        neighbor */[0-9a-fA-F\.\:]+/ local-as ~
+        neighbor */[0-9a-fA-F\.\:]+/ peer-group *
+        neighbor */[0-9a-fA-F\.\:]+/ activate
+        neighbor */[0-9a-fA-F\.\:]+/ ~
         network *
+        no network * %order_reverse
+%endif
+%if hw.B4com.CS2148P:
+router bgp *
+    bgp router-id
+    bgp ~
+    neighbor */(\w+_?-?)+/ peer-group
+    neighbor */(\w+_?-?)+/ remote-as *
+    neighbor */(\w+_?-?)+/ local-as *
+    neighbor */(\w+_?-?)+/ ~
+    neighbor */[0-9a-fA-F\.\:]+/ remote-as *
+    neighbor */[0-9a-fA-F\.\:]+/ local-as *
+    neighbor */[0-9a-fA-F\.\:]+/ peer-group
+    neighbor */[0-9a-fA-F\.\:]+/ ~
+    network *
+    address-family ~
+        bgp ~
+        redistribute connected ~
+        max-paths ebgp *
+        neighbor */(\w+_?-?)+/ peer-group
+        neighbor */(\w+_?-?)+/ remote-as *
+        neighbor */(\w+_?-?)+/ local-as *
+        neighbor */(\w+_?-?)+/ activate
+        neighbor */(\w+_?-?)+/ ~
+        neighbor */[0-9a-fA-F\.\:]+/ remote-as *
+        neighbor */[0-9a-fA-F\.\:]+/ local-as *
+        neighbor */[0-9a-fA-F\.\:]+/ peer-group
+        neighbor */[0-9a-fA-F\.\:]+/ activate
+        neighbor */[0-9a-fA-F\.\:]+/ ~
+        network *
+        no network * %order_reverse
+%endif
+no route-map ~ %order_reverse
 line

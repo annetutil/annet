@@ -221,7 +221,9 @@ def stelnet(rule: dict[str, Any], key: tuple[str, ...], diff: common.DiffDict, *
 def snmpagent_sysinfo_version(
     rule: dict[str, Any], key: tuple[str, ...], diff: common.DiffDict, hw: HardwareView, **_: Any
 ) -> common.LogicResult:
-    if hw.Huawei.CE and (diff[Op.ADDED] or diff[Op.REMOVED]):
+    if (diff[Op.ADDED] or diff[Op.REMOVED]) and (
+        hw.Huawei.CE or (hw.Huawei.Quidway and parse_version(hw.soft).V == 600)
+    ):
         assert len(diff[Op.AFFECTED]) == 0, "WTF? Affected not empty: %r" % (diff[Op.AFFECTED])
         versions = set(["v1", "v2c", "v3"])
 

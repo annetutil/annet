@@ -1,0 +1,49 @@
+- name: 4100_balance_adding
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before:
+  after: |
+    load-balance rtag7
+    load-balance rtag7 macro-flow
+    load-balance rtag7 hash crc32-hi
+    load-balance rtag7 l2 dest-mac src-mac ether-type vlan
+    load-balance rtag7 ipv4 dest-ipv4 src-ipv4 destl4-port srcl4-port protocol-id
+    load-balance rtag7 ipv6 dest-ipv6 src-ipv6 destl4-port srcl4-port
+    load-balance rtag7 tunnel outer-l3-header
+  patch: |
+    conf t
+    load-balance rtag7
+    load-balance rtag7 macro-flow
+    load-balance rtag7 hash crc32-hi
+    load-balance rtag7 l2 dest-mac src-mac ether-type vlan
+    load-balance rtag7 ipv4 dest-ipv4 src-ipv4 destl4-port srcl4-port protocol-id
+    load-balance rtag7 ipv6 dest-ipv6 src-ipv6 destl4-port srcl4-port
+    load-balance rtag7 tunnel outer-l3-header
+    commit
+    end
+    write
+
+- name: 4100_balance_removing
+  vendor: b4com
+  hw: B4com B4T-CS4100
+  before: |
+    load-balance rtag7
+    load-balance rtag7 macro-flow
+    load-balance rtag7 hash crc32-hi
+    load-balance rtag7 l2 dest-mac src-mac ether-type vlan
+    load-balance rtag7 ipv4 dest-ipv4 src-ipv4 destl4-port srcl4-port protocol-id
+    load-balance rtag7 ipv6 dest-ipv6 src-ipv6 destl4-port srcl4-port
+    load-balance rtag7 tunnel outer-l3-header
+  after:
+  patch: |
+    conf t
+    no load-balance rtag7
+    no load-balance rtag7 macro-flow
+    no load-balance rtag7 hash
+    no load-balance rtag7 l2 dest-mac src-mac ether-type vlan
+    no load-balance rtag7 ipv4 dest-ipv4 src-ipv4 destl4-port srcl4-port protocol-id
+    no load-balance rtag7 ipv6 dest-ipv6 src-ipv6 destl4-port srcl4-port
+    no load-balance rtag7 tunnel outer-l3-header
+    commit
+    end
+    write
