@@ -1,0 +1,30 @@
+- vendor: huawei
+  before: |
+    snmp-agent acl 3899
+  after: ''
+  patch: |
+    system-view
+    undo snmp-agent acl
+    q
+    save
+
+- vendor: huawei
+  before: ''
+  after: |
+    snmp-agent acl 3899
+  patch: |
+    system-view
+    snmp-agent acl 3899
+    q
+    save
+
+- vendor: huawei
+  before: |
+    snmp-agent acl 3899
+  after: |
+    snmp-agent acl 3900
+  patch: |
+    system-view
+    snmp-agent acl 3900
+    q
+    save
