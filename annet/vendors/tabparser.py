@@ -565,8 +565,41 @@ class AsrFormatter(BlockExitFormatter):
         yield from super().block_exit(context)
 
 
+_JUNIPER_BLOCK_COMMENT = r"/\*(?:[^*]|\*(?!/))*\*/"
+_JUNIPER_LINE_COMMENT = r"#[^\r\n]*"
+_JUNIPER_LIST_COMMENT = rf"{_JUNIPER_BLOCK_COMMENT}|{_JUNIPER_LINE_COMMENT}\r?\n"
+_JUNIPER_LIST_LITERAL = r"\"(?:\\[^\r\n]|[^\"\\\r\n])*\"|\\[^\r\n]"
+
+# Match complete policy lists outside quoted strings and comments.
+_JUNIPER_POLICY_LIST_OR_LITERAL = re.compile(
+    rf"\"(?:\\.|[^\"\\])*\"|{_JUNIPER_BLOCK_COMMENT}|{_JUNIPER_LINE_COMMENT}"
+    r"|^(?P<indent>[ \t]*)(?P<prefix>(?:inactive: )?(?:from[ \t]+community|import|export))[ \t]+\["
+    rf"(?P<body>(?:{_JUNIPER_LIST_LITERAL}|{_JUNIPER_LIST_COMMENT}"
+    r"|/(?!\*)|[^\[\]{};\"#/\\])*)"
+    rf"\][ \t]*;[ \t]*(?:{_JUNIPER_LINE_COMMENT})?\r?(?=\n|$)",
+    re.DOTALL | re.MULTILINE,
+)
+_JUNIPER_LIST_SEPARATOR_OR_LITERAL = re.compile(
+    rf"(?P<literal>{_JUNIPER_LIST_LITERAL})|(?:[ \t]|\r?\n|{_JUNIPER_LIST_COMMENT})+"
+)
+
+
+def _join_wrapped_policy_lists(text: str) -> str:
+    def join_wrapped_list(match: re.Match[str]) -> str:
+        body = match["body"]
+        if body is None or "\n" not in body:
+            return match[0]
+
+        joined = _JUNIPER_LIST_SEPARATOR_OR_LITERAL.sub(lambda part: part["literal"] or " ", body)
+        prefix = " ".join(match["prefix"].split())
+        return match["indent"] + prefix + " [" + joined + "];"
+
+    return _JUNIPER_POLICY_LIST_OR_LITERAL.sub(join_wrapped_list, text)
+
+
 class JuniperFormatter(CommonFormatter):
     patch_set_prefix = "set"
+    _normalize_policy_lists = True
 
     @dataclasses.dataclass
     class Comment:
@@ -608,6 +641,9 @@ class JuniperFormatter(CommonFormatter):
         return value
 
     def split(self, text: str) -> list[str]:
+        if self._normalize_policy_lists:
+            text = _join_wrapped_policy_lists(text)
+
         comment_begin, comment_end = map(re.escape, (self.Comment.begin, self.Comment.end))
         comment_regexp = re.compile(rf"(\s+{comment_begin})((?:(?!{comment_end}).)*)({comment_end})")
 
@@ -701,6 +737,8 @@ class JuniperFormatter(CommonFormatter):
 
 
 class RibbonFormatter(JuniperFormatter):
+    _normalize_policy_lists = False
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._endofline_comment = "; # SECRET-DATA"
@@ -723,6 +761,7 @@ class JuniperList:
 
 
 class NokiaFormatter(JuniperFormatter):
+    _normalize_policy_lists = False
     patch_set_prefix = "/configure"
     # Configuration regions of SR OS other than "configure". Each of them is a separate root block in the
     # "admin show configuration <region>" output and is edited with absolute paths: "/<region> ...".
