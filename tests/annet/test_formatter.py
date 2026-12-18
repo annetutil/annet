@@ -475,6 +475,53 @@ def test_jun_formatter_split(juniper_config):
     ]
 
 
+@pytest.mark.parametrize("prefix", ["import", "export", "from community"])
+@pytest.mark.parametrize("state", ["", "inactive: "])
+def test_juniper_wrapped_policy_list(prefix, state):
+    formatter = registry_connector.get().match(make_hw_stub("juniper")).make_formatter()
+    row = f"    {state}{prefix} [ A B C ]"
+    config = "group peers {\n" + row + ";\n}"
+    wrapped = config.replace("A B C", "A\n        B\n        C")
+    assert formatter.split(wrapped) == ["group peers", row]
+    assert parse_to_tree(wrapped, formatter.split) == parse_to_tree(config, formatter.split)
+
+
+def test_juniper_wrapped_list_comments_and_literals():
+    formatter = registry_connector.get().match(make_hw_stub("juniper")).make_formatter()
+    config = (
+        "    /* policy annotation */\n"
+        '    from\tcommunity [ "a  # ] \\"b" /* ignored\n'
+        "        ]; */ C # ignored ];\r\n"
+        "        D ]; # trailing\r\n"
+        "    export [ A\\] B\\ C\n        E ];"
+    )
+    community = r'    from community [ "a  # ] \"b" C D ]'
+    assert formatter.split(config) == formatter.split(
+        "    /* policy annotation */\n" + community + ";\n" + r"    export [ A\] B\ C E ];"
+    )
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        "import [ A   B ];",
+        "members [ A\n    B ];",
+        "import [ A\n    B;\nexport C;",
+        "/*\nimport [ A\n    B ];\n*/",
+        'description "text\nexport [ A\n    B ];\ntext";',
+    ],
+)
+def test_juniper_preserves_other_lines(config):
+    formatter = registry_connector.get().match(make_hw_stub("juniper")).make_formatter()
+    assert formatter.split(config) == [line.removesuffix(";") for line in config.splitlines()]
+
+
+@pytest.mark.parametrize("vendor", ["nokia", "ribbon"])
+def test_wrapped_policy_list_only_for_juniper(vendor):
+    formatter = registry_connector.get().match(make_hw_stub(vendor)).make_formatter()
+    assert len(formatter.split("import [ A\n    B ];")) == 2
+
+
 def test_jun_join(juniper_config):
     formatter = registry_connector.get().match(make_hw_stub("juniper")).make_formatter()
     config = parse_to_tree(juniper_config, formatter.split)

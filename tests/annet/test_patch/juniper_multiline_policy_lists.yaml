@@ -1,0 +1,66 @@
+- vendor: juniper
+  name: wrapping alone does not change policy
+  before: |
+    protocols {
+        bgp {
+            import [ A
+                     B ];
+        }
+    }
+  after: |
+    protocols {
+        bgp {
+            import [ A B ];
+        }
+    }
+  patch: ""
+
+- vendor: juniper
+  name: add import policy
+  before: |
+    protocols {
+        bgp {
+            import [ A B ];
+        }
+    }
+  after: |
+    protocols {
+        bgp {
+            import [ A B
+                     C ];
+        }
+    }
+  patch: |
+    configure exclusive
+    delete protocols bgp import A
+    delete protocols bgp import B
+    set protocols bgp import A
+    set protocols bgp import B
+    set protocols bgp import C
+    commit
+    exit
+
+- vendor: juniper
+  name: remove export policy
+  before: |
+    protocols {
+        bgp {
+            export [ A B
+                     C ];
+        }
+    }
+  after: |
+    protocols {
+        bgp {
+            export [ A B ];
+        }
+    }
+  patch: |
+    configure exclusive
+    delete protocols bgp export A
+    delete protocols bgp export B
+    delete protocols bgp export C
+    set protocols bgp export A
+    set protocols bgp export B
+    commit
+    exit
