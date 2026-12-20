@@ -2,6 +2,7 @@ import functools
 import json
 import re
 from pathlib import Path
+from typing import cast
 
 from annet.annlib.netdev.db import find_true_sequences, get_db
 from annet.annlib.netdev.devdb.generate_stubs import canonicalize_devdb_key
@@ -32,7 +33,7 @@ def prepare_raw_db() -> dict[str, str]:
         devdb_file = Path(get_context().get("devdb", {}).get("path", Path(__file__).parent / "data" / "devdb.json"))
         with devdb_file.open("r", encoding="utf-8") as f:
             raw = json.load(f)
-    return raw
+    return cast(dict[str, str], raw)
 
 
 def prepare_db() -> dict[tuple[str, ...], re.Pattern[str]]:

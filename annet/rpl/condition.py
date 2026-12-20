@@ -37,18 +37,34 @@ class SingleCondition(Generic[ValueT]):
             if other.operator is ConditionOperator.GE:
                 return SingleCondition(self.field, ConditionOperator.BETWEEN_INCLUDED, (other.value, self.value))
             elif other.operator is ConditionOperator.LE:
-                return SingleCondition(self.field, ConditionOperator.LE, min(self.value, other.value))
+                return SingleCondition(
+                    self.field,
+                    ConditionOperator.LE,
+                    min(self.value, other.value),  # type: ignore[call-overload]
+                )
         elif self.operator is ConditionOperator.GE:
             if other.operator is ConditionOperator.LE:
                 return other.merge(self)
             elif other.operator is ConditionOperator.GE:
-                return SingleCondition(self.field, ConditionOperator.GE, max(self.value, other.value))
+                return SingleCondition(
+                    self.field,
+                    ConditionOperator.GE,
+                    max(self.value, other.value),  # type: ignore[call-overload]
+                )
         elif self.operator is ConditionOperator.LT:
             if other.operator is ConditionOperator.LT:
-                return SingleCondition(self.field, ConditionOperator.LT, min(self.value, other.value))
+                return SingleCondition(
+                    self.field,
+                    ConditionOperator.LT,
+                    min(self.value, other.value),  # type: ignore[call-overload]
+                )
         elif self.operator is ConditionOperator.GT:
             if other.operator is ConditionOperator.GT:
-                return SingleCondition(self.field, ConditionOperator.GT, max(self.value, other.value))
+                return SingleCondition(
+                    self.field,
+                    ConditionOperator.GT,
+                    max(self.value, other.value),  # type: ignore[call-overload]
+                )
         raise ValueError(f"Cannot merge condition with operator {self.operator} and {other.operator}")
 
 
