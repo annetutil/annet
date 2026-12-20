@@ -17,6 +17,10 @@
 #   %send_nl=...  Whether to send a newline after the answer (bool, true by default)
 # -----
 
+interface *
+    port link-mode *
+        dialog: The configuration of the interface will be restored to the default. Continue? [Y/N]: ::: Y
+
 undo bgp
     dialog: Warning: The BGP process will be deleted. Continue? [Y/N]: ::: Y
     dialog: Undo BGP process? [Y/N]: ::: Y
