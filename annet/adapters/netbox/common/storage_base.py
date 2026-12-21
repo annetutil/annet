@@ -275,7 +275,7 @@ def _hostname_dot_hack(raw_query: str) -> str:
     # since there is no direct analogue for this field in netbox
     # so we need to add a dot to hostnames (top-level fqdn part)
     # so we would not receive devices with a common name prefix
-    def add_dot(raw_query: Any) -> Any:
+    def add_dot(raw_query: str) -> str:
         if isinstance(raw_query, str) and "." not in raw_query:
             raw_query = raw_query + "."
         return raw_query
