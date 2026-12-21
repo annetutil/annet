@@ -9,7 +9,7 @@ import json
 from collections.abc import Mapping, Sequence
 from itertools import starmap
 from operator import itemgetter
-from typing import Any, Dict, Final, Iterable, List, Optional, cast
+from typing import Any, Dict, Final, Iterable, List, Optional
 
 import jsonpatch
 import jsonpointer
