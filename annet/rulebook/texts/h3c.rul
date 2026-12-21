@@ -239,10 +239,12 @@ interface */Tunnel.+/
     mpls te path
     mpls te tunnel-id
 
-interface *
+interface * %diff_logic=annet.rulebook.h3c.iface.link_mode_change
+    port link-aggregation group         %logic=annet.rulebook.h3c.misc.undo_redo
+    lacp period
     mtu                                 %logic=annet.rulebook.h3c.misc.undo_redo
     undo port link-mode *
-    port link-mode *                    %logic=annet.rulebook.h3c.misc.undo_port_link_mode
+    port link-mode                      %logic=annet.rulebook.h3c.misc.undo_port_link_mode
     ip binding ~                        %diff_logic=annet.rulebook.h3c.iface.binding_change
     ip ~                                %diff_logic=annet.rulebook.h3c.iface.binding_change
     jumboframe enable

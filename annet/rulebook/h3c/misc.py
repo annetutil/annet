@@ -278,7 +278,7 @@ def clear_instead_undo(
     if diff[Op.REMOVED]:
         if diff[Op.REMOVED][0]["row"].endswith(" disable"):
             cmd = diff[Op.REMOVED][0]["row"].replace(" disable", "")
-            yield (True, "clear " + cmd, False)
+            yield (True, "clear " + cmd, None)
     else:
         yield from common.default(rule, key, diff)
 
@@ -286,18 +286,9 @@ def clear_instead_undo(
 def undo_port_link_mode(
     rule: dict[str, Any], key: tuple[str, ...], diff: dict[str, list[dict[str, Any]]], **_: Any
 ) -> Iterator[tuple[bool, str, Any]]:
-    """
-    Changing port mode from bridge to route and back
-    """
-
-    if diff[Op.REMOVED]:
-        if key[0] == "route":
-            cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "bridge")
-            yield (True, cmd, False)
-
-        if key[0] == "bridge":
-            cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "route")
-            yield (True, cmd, False)
+    """Only an explicit target mode authorizes a destructive port reset."""
+    if diff[Op.ADDED]:
+        yield (True, diff[Op.ADDED][0]["row"], None)
 
 
 def hardware_resource_bfd(
@@ -311,11 +302,11 @@ def hardware_resource_bfd(
     if diff[Op.REMOVED]:
         if key[0] == "INT-PTP":
             cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "INT-BFD")
-            yield (True, cmd, False)
+            yield (True, cmd, None)
 
         if key[0] == "INT-BFD":
             cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "INT-PTP")
-            yield (True, cmd, False)
+            yield (True, cmd, None)
 
 
 def change_user_password(
@@ -330,11 +321,11 @@ def change_user_password(
     if diff[Op.REMOVED]:
         if key[0] == "route":
             cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "bridge")
-            yield (True, cmd, False)
+            yield (True, cmd, None)
 
         if key[0] == "bridge":
             cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "route")
-            yield (True, cmd, False)
+            yield (True, cmd, None)
 
 
 def remove_trunk_pvid(

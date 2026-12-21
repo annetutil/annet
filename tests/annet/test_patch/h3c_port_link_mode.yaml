@@ -1,0 +1,496 @@
+- vendor: h3c
+  name: switch routed port to bridge
+  before: |
+    interface HundredGigE1/0/9
+      port link-mode route
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/9
+      port link-mode bridge
+  patch: |
+    system-view
+    interface HundredGigE1/0/9
+      undo mtu
+      port link-mode bridge
+      quit
+    save force
+
+- vendor: h3c
+  name: switch bridge port to route
+  before: |
+    interface HundredGigE1/0/9
+      port link-mode bridge
+  after: |
+    interface HundredGigE1/0/9
+      port link-mode route
+  patch: |
+    system-view
+    interface HundredGigE1/0/9
+      port link-mode route
+      quit
+    save force
+
+- vendor: h3c
+  name: keep bridge port unchanged
+  before: |
+    interface HundredGigE1/0/9
+      port link-mode bridge
+  after: |
+    interface HundredGigE1/0/9
+      port link-mode bridge
+  patch: ""
+
+- vendor: h3c
+  name: join routed aggregation before setting member mtu
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: configure new routed member
+  before: ""
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: routed member already configured
+  before: &configured |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: *configured
+  patch: ""
+
+- vendor: h3c
+  name: restore disabled port after mode reset
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      description uplink
+      shutdown
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      shutdown
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode route
+      shutdown
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: restore shutdown and description when only mode changes
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+      shutdown
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      description uplink
+      shutdown
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      shutdown
+      description uplink
+      quit
+    save force
+
+- vendor: h3c
+  name: detach and rejoin same number after mode reset
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo port link-aggregation group
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: switch aggregation and mode together
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 2
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo port link-aggregation group
+      port link-mode route
+      port link-aggregation group 2
+      lacp period short
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: leave routed group for bridge group with same number
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      description uplink
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo mtu
+      undo lacp period
+      undo port link-aggregation group
+      port link-mode bridge
+      port link-aggregation group 1
+      description uplink
+      quit
+    save force
+
+- vendor: h3c
+  name: move to another group without changing mode
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 2
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo port link-aggregation group
+      port link-aggregation group 2
+      quit
+    save force
+
+- vendor: h3c
+  name: leave aggregation without changing mode
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo lacp period
+      undo port link-aggregation group
+      quit
+    save force
+
+- vendor: h3c
+  name: leave routed group for access port
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      description uplink
+      port access vlan 100
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo mtu
+      undo lacp period
+      undo port link-aggregation group
+      port link-mode bridge
+      description uplink
+      port access vlan 100
+      quit
+    save force
+
+- vendor: h3c
+  name: leave bridge group
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port access vlan 100
+      description uplink
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo lacp period
+      undo port link-aggregation group
+      port access vlan 100
+      quit
+    save force
+
+- vendor: h3c
+  name: omitted mode does not request reset
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      description uplink
+  patch: ""
+
+- vendor: h3c
+  name: omitted mode with description change
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      description new
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      description new
+      quit
+    save force
+
+- vendor: h3c
+  name: join existing routed aggregate
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-aggregation group 1
+      lacp period short
+      quit
+    save force
+
+- vendor: h3c
+  name: add explicit route mode and restore description
+  before: |
+    interface HundredGigE1/0/31
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+      mtu 9216
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode route
+      description uplink
+      mtu 9216
+      quit
+    save force
+
+- vendor: h3c
+  name: replace routed mtu only
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9216
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      description uplink
+      mtu 9000
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo mtu
+      mtu 9000
+      quit
+    save force
+
+- vendor: h3c
+  name: already configured bridge member
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      description uplink
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      port link-aggregation group 1
+      description uplink
+  patch: ""
+
+- vendor: h3c
+  name: create routed aggregate before physical member
+  before: ""
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+    interface Route-Aggregation1
+      link-aggregation mode dynamic
+      link-aggregation selected-port minimum 1
+  patch: |
+    system-view
+    interface Route-Aggregation1
+      link-aggregation mode dynamic
+      link-aggregation selected-port minimum 1
+      quit
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+      quit
+    save force
+
+- vendor: h3c
+  name: detach before aggregate removal
+  before: |
+    interface Route-Aggregation1
+      link-aggregation mode dynamic
+    interface HundredGigE1/0/31
+      port link-mode route
+      port link-aggregation group 1
+      lacp period short
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      undo lacp period
+      undo port link-aggregation group
+      quit
+    undo interface Route-Aggregation1
+    save force
+
+- vendor: h3c
+  name: reset only the affected port
+  before: |
+    interface HundredGigE1/0/31
+      port link-mode bridge
+      description first
+    interface HundredGigE1/0/32
+      port link-mode route
+      description second
+      shutdown
+  after: |
+    interface HundredGigE1/0/31
+      port link-mode route
+      description first
+    interface HundredGigE1/0/32
+      port link-mode route
+      description second
+      shutdown
+  patch: |
+    system-view
+    interface HundredGigE1/0/31
+      port link-mode route
+      description first
+      quit
+    save force
