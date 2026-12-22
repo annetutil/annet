@@ -7,6 +7,7 @@ from annet.annlib.types import Op
 
 
 _DEFAULT_VLAN_ID = 1
+_TRUNK_ALL = "port trunk permit vlan all"
 
 
 # =====
@@ -20,6 +21,49 @@ def multi(
     rule: dict[str, Any], key: tuple[str, ...], diff: dict[str, list[dict[str, Any]]], **_: Any
 ) -> Iterator[tuple[bool, str, Any]]:
     yield from _process_vlandb(rule, key, diff, True, False, 10)
+
+
+def trunk_permit(
+    rule: dict[str, Any], key: tuple[str, ...], diff: dict[str, list[dict[str, Any]]], **_: Any
+) -> Iterator[tuple[bool, str, Any]]:
+    if any(action["row"] == _TRUNK_ALL for action in diff[Op.ADDED]):
+        yield (True, _TRUNK_ALL, None)
+        return
+    if any(action["row"] == _TRUNK_ALL for action in diff[Op.REMOVED]):
+        if not diff[Op.ADDED]:
+            yield (False, f"undo {_TRUNK_ALL}", None)
+            return
+        _prefix, retained = _parse_vlancfg_actions(diff[Op.ADDED])
+        removed = set(range(1, 4095)) - retained
+        for chunk in _chunked(collapse_vlandb(removed), 10):
+            yield (False, "undo port trunk permit vlan " + " ".join(chunk), None)
+        return
+
+    # Keep replacements in the forward ordering phase so permits precede withdrawals.
+    # Pure removals must still run before undo port link-type.
+    replacing = bool(diff[Op.ADDED])
+    for direct, command, children in multi(rule, key, diff):
+        yield (direct or replacing, command, children)
+
+
+def trunk_default_vlan(
+    diff: dict[str, list[dict[str, Any]]], root_pre: dict[str, Any], **_: Any
+) -> Iterator[tuple[bool, str, None]]:
+    # An explicit permit list containing VLAN 1 already handles the inverse
+    # of the "undo port trunk permit vlan 1" row.
+    opposite = Op.REMOVED if diff[Op.ADDED] else Op.ADDED
+    for group in root_pre.values():
+        for changes in group["items"].values():
+            for action in changes[opposite]:
+                row = action["row"]
+                if row == _TRUNK_ALL:
+                    return
+                if row.startswith("port trunk permit vlan ") and _DEFAULT_VLAN_ID in _parse_vlancfg(row)[1]:
+                    return
+    if diff[Op.ADDED]:
+        yield (True, "undo port trunk permit vlan 1", None)
+    elif diff[Op.REMOVED]:
+        yield (False, "port trunk permit vlan 1", None)
 
 
 def multi_all(

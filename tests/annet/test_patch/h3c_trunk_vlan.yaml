@@ -1,0 +1,1193 @@
+- vendor: h3c
+  name: remove default VLAN while keeping VLAN 10 on trunk
+  before: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan 1 10
+  after: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+  patch: |
+    system-view
+    interface Ten-GigabitEthernet1/0/27:4
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: remove only the obsolete row from a multiline trunk
+  before: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan 10
+      port trunk permit vlan 20 to 22
+  after: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan 10
+  patch: |
+    system-view
+    interface Ten-GigabitEthernet1/0/27:4
+      undo port trunk permit vlan 20 to 22
+      quit
+    save force
+
+- vendor: h3c
+  name: configure trunk VLANs
+  before: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+  after: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+  patch: |
+    system-view
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: keep configured trunk unchanged
+  before: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+  after: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+  patch: ""
+
+- vendor: h3c
+  name: permit all VLANs on trunk
+  before: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+  after: |
+    interface Ten-GigabitEthernet1/0/27:4
+      port link-type trunk
+      port trunk permit vlan all
+  patch: |
+    system-view
+    interface Ten-GigabitEthernet1/0/27:4
+      port trunk permit vlan all
+      quit
+    save force
+
+- vendor: h3c
+  name: remove trunk VLANs before switching to default access mode
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan 1 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 1 10
+      undo port link-type
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to tagged VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan 10
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch tagged VLAN 10 back to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 10
+      port trunk permit vlan 1
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: permit VLAN 11 before removing VLAN 10 on trunk
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 11
+      undo port trunk permit vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: permit VLAN 10 before removing VLAN 11 on trunk
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 10
+      undo port trunk permit vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: permit all VLANs without withdrawing the existing trunk range
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan all
+      quit
+    save force
+
+- vendor: h3c
+  name: narrow all VLANs to a trunk range without removing retained VLANs
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 1 to 9 12 to 4094
+      quit
+    save force
+
+- vendor: h3c
+  name: keep all VLANs except the default VLAN
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: extend trunk
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse extend trunk
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: split trunk range
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 15
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 14 to 15
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 12 to 13
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse split trunk range
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 14 to 15
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 15
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 12 to 13
+      quit
+    save force
+
+- vendor: h3c
+  name: replace disjoint ranges
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 14 to 15
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12 15 to 16
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 12 16
+      undo port trunk permit vlan 10 14
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse replace disjoint ranges
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12 15 to 16
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 14 to 15
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 10 14
+      undo port trunk permit vlan 12 16
+      quit
+    save force
+
+- vendor: h3c
+  name: shift multiline trunk rows
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 101 103 105 107 109 111 113 115 117
+      port trunk permit vlan 119 121 123 125 127 129 131 133 135 137
+      port trunk permit vlan 139 141 143 145 147 149 151 153 155 157
+      port trunk permit vlan 159 161 163 165 167 169 171
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 101 103 105 107 109 111 113 115 117
+      port trunk permit vlan 121 123 125 127 129 131 133 135 137 139
+      port trunk permit vlan 141 143 145 147 149 151 153 155 157 159
+      port trunk permit vlan 161 163 165 167 169 171 173
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 173
+      undo port trunk permit vlan 119
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse shift multiline trunk rows
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 101 103 105 107 109 111 113 115 117
+      port trunk permit vlan 121 123 125 127 129 131 133 135 137 139
+      port trunk permit vlan 141 143 145 147 149 151 153 155 157 159
+      port trunk permit vlan 161 163 165 167 169 171 173
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11 101 103 105 107 109 111 113 115 117
+      port trunk permit vlan 119 121 123 125 127 129 131 133 135 137
+      port trunk permit vlan 139 141 143 145 147 149 151 153 155 157
+      port trunk permit vlan 159 161 163 165 167 169 171
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 119
+      undo port trunk permit vlan 173
+      quit
+    save force
+
+- vendor: h3c
+  name: replace VLANs including default
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      port trunk permit vlan 1 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 11
+      undo port trunk permit vlan 1 10
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse replace VLANs including default
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      port trunk permit vlan 1 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 1 10
+      undo port trunk permit vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: change trunk PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk pvid vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse change trunk PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk pvid vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: set trunk PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk pvid vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse set trunk PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+      port trunk pvid vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk pvid
+      quit
+    save force
+
+- vendor: h3c
+  name: replace trunk VLAN and PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+      port trunk pvid vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+      port trunk pvid vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 11
+      port trunk pvid vlan 11
+      undo port trunk permit vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: reverse replace trunk VLAN and PVID
+  before: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+      port trunk pvid vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+      port trunk pvid vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 10
+      port trunk pvid vlan 10
+      undo port trunk permit vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: set access VLAN 10 on default port
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: reset access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      quit
+    save force
+
+- vendor: h3c
+  name: replace access VLAN 10 with 11
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port access vlan 11
+      quit
+    save force
+
+- vendor: h3c
+  name: replace access VLAN 11 with 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: configure trunk with VLANs 1 and 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan 1 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port link-type trunk
+      port trunk permit vlan 1 10
+      quit
+    save force
+
+- vendor: h3c
+  name: restore VLAN 1 while retaining VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan 1 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to trunk 11
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan 11
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch trunk 11 to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 11
+      port trunk permit vlan 1
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to trunk 10 to 11
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan 10 to 11
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch trunk 10 to 11 to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 10 to 11
+      port trunk permit vlan 1
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to trunk 11 to 12
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan 11 to 12
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch trunk 11 to 12 to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 11 to 12
+      port trunk permit vlan 1
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to trunk all
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan all
+      quit
+    save force
+
+- vendor: h3c
+  name: switch trunk all to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan all
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: switch access VLAN 10 to trunk 2 to 4094
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port access vlan
+      port link-type trunk
+      port trunk permit vlan 2 to 4094
+      undo port trunk permit vlan 1
+      quit
+    save force
+
+- vendor: h3c
+  name: switch trunk 2 to 4094 to access VLAN 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 2 to 4094
+      port trunk permit vlan 1
+      undo port link-type
+      port access vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: permit 12 before removing 10
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 12
+      undo port trunk permit vlan 10
+      quit
+    save force
+
+- vendor: h3c
+  name: permit 10 before removing 12
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 11 to 12
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 10
+      undo port trunk permit vlan 12
+      quit
+    save force
+
+- vendor: h3c
+  name: permit 12 to 13 before removing 10 to 11
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 12 to 13
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 12 to 13
+      undo port trunk permit vlan 10 to 11
+      quit
+    save force
+
+- vendor: h3c
+  name: permit 10 to 11 before removing 12 to 13
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 12 to 13
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 10 to 11
+      undo port trunk permit vlan 12 to 13
+      quit
+    save force
+
+- vendor: h3c
+  name: expand trunk range while excluding VLAN 1
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan 2 to 9 12 to 4094
+      quit
+    save force
+
+- vendor: h3c
+  name: narrow tagged trunk to VLANs 10 and 11
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      undo port trunk permit vlan 2 to 9 12 to 4094
+      quit
+    save force
+
+- vendor: h3c
+  name: restore all VLANs from tagged range
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  patch: |
+    system-view
+    interface HundredGigE1/0/28
+      port trunk permit vlan all
+      quit
+    save force
+
+- vendor: h3c
+  name: keep access10 unchanged
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port access vlan 10
+  patch: ""
+
+- vendor: h3c
+  name: keep trunk range unchanged
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 10 to 11
+  patch: ""
+
+- vendor: h3c
+  name: keep trunk all unchanged
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan all
+  patch: ""
+
+- vendor: h3c
+  name: keep trunk tagged all unchanged
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      undo port trunk permit vlan 1
+      port trunk permit vlan 2 to 4094
+  patch: ""
+
+- vendor: h3c
+  name: keep trunk default 10 unchanged
+  before: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan 1 10
+  after: |
+    interface HundredGigE1/0/28
+      port link-mode bridge
+      description Empty
+      port link-type trunk
+      port trunk permit vlan 1 10
+  patch: ""

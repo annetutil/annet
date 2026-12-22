@@ -326,19 +326,3 @@ def change_user_password(
         if key[0] == "bridge":
             cmd = f"{diff[Op.REMOVED][0]['row']}".replace(key[0], "route")
             yield (True, cmd, None)
-
-
-def remove_trunk_pvid(
-    rule: dict[str, Any], key: tuple[str, ...], diff: dict[str, list[dict[str, Any]]], **_: Any
-) -> Iterator[tuple[bool, str, Any]]:
-    """
-    Special-case undo for H3C: "port trunk pvid vlan <num>" -> "undo port trunk pvid"
-    Falls back to common.default for other cases.
-    """
-    if diff[Op.REMOVED]:
-        for rem in diff[Op.REMOVED]:
-            row = rem.get("row", "").strip()
-            if re.match(r"^port\s+trunk\s+pvid\s+vlan\s+\d+$", row, flags=re.IGNORECASE):
-                yield False, "undo port trunk pvid", None
-                return
-    yield from common.default(rule, key, diff)

@@ -189,10 +189,10 @@ interface *
     mpls rsvp-te
     mpls rsvp-te bfd
     port link-type
-    port trunk pvid
     port trunk permit
+    port trunk pvid
+    undo port trunk permit vlan
     undo port trunk permit vlan all
-    undo port trunk permit vlan 1 %order_reverse
     port hybrid
     undo port hybrid vlan
     port hybrid tagged
