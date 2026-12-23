@@ -139,6 +139,7 @@
     "PC?.Whitebox?.NVIDIA.SN": " SN",
     "PC?.Whitebox?.NVIDIA.SN?.SN5400": " SN5400",
     "PC?.Whitebox?.NVIDIA.SN?.SN5600": " SN5600",
+    "PC?.HUB232": "HUB232",
     "PC?.Moxa": "[Mm]oxa",
     "PC?.Moxa.NPort": " [Nn][Pp]ort",
     "PC?.Moxa.NPort._6610": "6610",
