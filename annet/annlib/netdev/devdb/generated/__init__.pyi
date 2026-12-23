@@ -111,6 +111,7 @@ hw.H3C
 hw.H3C.S12500
 hw.H3C.S12500R
 hw.H3C.S9855
+hw.HUB232
 hw.Huawei
 hw.Huawei.CE
 hw.Huawei.CE.XH9000
@@ -932,6 +933,7 @@ class PC(HardwareLeaf):
     Avocent: PC_Avocent
     Edgecore: PC_Whitebox_Edgecore
     FSCOM: PC_Whitebox_FSCOM
+    HUB232: PC_HUB232
     Mellanox: PC_Whitebox_Mellanox
     Moxa: PC_Moxa
     NADDOD: PC_Whitebox_NADDOD
@@ -945,6 +947,9 @@ class PC_Avocent(HardwareLeaf):
     ACS8000: PC_Avocent_ACS8000
 
 class PC_Avocent_ACS8000(HardwareLeaf):
+    ...
+
+class PC_HUB232(HardwareLeaf):
     ...
 
 class PC_Moxa(HardwareLeaf):
@@ -1220,6 +1225,7 @@ class FakeHardwareView(HardwareLeaf):
     Edgecore: PC_Whitebox_Edgecore
     FSCOM: PC_Whitebox_FSCOM
     H3C: H3C
+    HUB232: PC_HUB232
     Huawei: Huawei
     Juniper: Juniper
     Mellanox: PC_Whitebox_Mellanox
