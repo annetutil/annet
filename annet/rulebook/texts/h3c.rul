@@ -261,7 +261,10 @@ interface * %diff_logic=annet.rulebook.h3c.iface.link_mode_change
     ipv6 ~                              %diff_logic=annet.rulebook.h3c.iface.binding_change
     dhcpv6 ~
     port link-type
-    port trunk pvid vlan                %logic=annet.rulebook.h3c.misc.remove_trunk_pvid
+    port access vlan
+    port trunk pvid
+    undo port trunk permit vlan 1$ %logic=annet.rulebook.h3c.vlandb.trunk_default_vlan
+    port trunk permit vlan %logic=annet.rulebook.h3c.vlandb.trunk_permit
     port trunk allow-pass vlan %logic=annet.rulebook.h3c.vlandb.multi_all
     undo port trunk allow-pass ~
     port hybrid pvid vlan
