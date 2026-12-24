@@ -71,25 +71,21 @@ For cases where one file contains configurations for many services. Must inherit
             return "/DNS_NAMESERVER"
 
         def reload(self, device: Device) -> str:
-            return "sudo config load -y && sudo config save -y"
+            return "sudo config replace /etc/sonic/config_db.json && sudo config save -y"
 
         def run(self, device: Device):
             with self.block("DNS_NAMESERVER"):
-                for ip in device.ifaces.ips:
+                for dns_ip in device.ifaces.ips:
                     with self.block(dns_ip):
                         yield {}
 
-An object the generator stops producing is written back as an explicit ``null``
-rather than dropped from the file. ``sudo config load -y`` merges the file into
-CONFIG_DB, and SONiC only deletes a table or an entry that is present with a
-``null`` value — a key that is simply absent stays in redis. Hash fields are not
-deletable this way at all, so those are dropped as before.
+When a generator stops producing a key it manages, Annet removes the key
+from the resulting file. An explicit ``null`` in the fragment remains a JSON
+``null``. Use ``%cant_delete`` to protect a path from deletion.
 
-Set ``DELETE_WITH_NULL = False`` if the file's consumer replaces it wholesale
-and the nulls would just be noise::
-
-    class Dns(JSONFragment):
-        DELETE_WITH_NULL = False
+The SONiC example uses ``config replace``, which requires a complete target
+file. Annet merges the fragment into the existing file before uploading it.
+With ``config load``, omitted keys can remain in CONFIG_DB.
 
 Content that no ``acl()`` pointer covers raises ``GeneratorError``, as
 ``PartialGenerator`` does for a command outside its ACL. The error names the
