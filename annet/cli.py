@@ -185,13 +185,14 @@ def show_generators(args: cli_args.ShowGeneratorsOptions) -> None:
 
     output_data = []
     for g in found_generators:
+        source = g.get_source_class()
         output_data.append(
             {
-                "name": g.__class__.__name__,
+                "name": g.get_name(),
                 "type": g.TYPE,
                 "tags": g.TAGS,
-                "module": g.__class__.__module__,
-                "description": generators.get_description(g.__class__),
+                "module": source.__module__,
+                "description": generators.get_description(source, g.get_name()),
             }
         )
 

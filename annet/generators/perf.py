@@ -34,13 +34,13 @@ class GeneratorPerfMesurer:
 
         self._span_ctx = tracing_connector.get().start_as_current_span(
             "gen:call",
-            tracer_name=self._gen.__class__.__module__,
+            tracer_name=self._gen.get_source_class().__module__,
             min_duration=self._trace_min_duration,
         )
         self._span = self._span_ctx.__enter__()  # pylint: disable=unnecessary-dunder-call
 
         if self._span:
-            self._span.set_attributes({"generator.class": self._gen.__class__.__name__})
+            self._span.set_attributes({"generator.class": self._gen.get_name()})
             if self._run_args:
                 tracing_connector.get().set_device_attributes(
                     self._span,

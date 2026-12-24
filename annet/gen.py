@@ -37,6 +37,7 @@ from annet.generators import (
     Entire,
     GeneratorError,
     JSONFragment,
+    MultiEntire,
     NotSupportedDevice,
     PartialGenerator,
     RefGenerator,
@@ -70,12 +71,16 @@ class DeviceGenerators:
     # map device fqdn to found json fragment generators
     json_fragment: Dict[Any, List[JSONFragment]] = dataclasses.field(default_factory=dict)
 
+    # MultiEntire registrations for device-free listings only.
+    multi_entire: list[MultiEntire] = dataclasses.field(default_factory=list)
+
     def iter_gens(self) -> Iterator[BaseGenerator]:
         """Iterate over generators."""
         for device_to_gens_of_the_same_type in (self.partial, self.entire, self.json_fragment):
             for gen_list in device_to_gens_of_the_same_type.values():
                 for gen in gen_list:
                     yield gen
+        yield from self.multi_entire
 
     def for_devices(self, devices: Iterable[Device]) -> "DeviceGenerators":
         """Select generators for the devices, dropping those that do not support a device."""
@@ -102,6 +107,7 @@ class DeviceGenerators:
         self.partial.update(other.partial)
         self.ref.update(other.ref)
         self.entire.update(other.entire)
+        self.multi_entire.extend(other.multi_entire)
         self.json_fragment.update(other.json_fragment)
 
 
@@ -789,10 +795,10 @@ def _old_new_get_config_files(ctx: OldNewDeviceContext, device: Device) -> Devic
 def _old_resolve_gens(args: GenOptions, storage: Storage, devices: Iterable[Device]) -> DeviceGenerators:
     per_device_gens = DeviceGenerators()
     device_list: list[Device | None] = list(devices) or [None]  # get all generators if no devices provided
-    for device in device_list:
-        gens = generators.build_generators(storage, gens=args, device=device)
+    for device, gens in generators.build_generators_for_devices(storage, args, device_list).items():
         per_device_gens.partial[device] = gens.partial
         per_device_gens.entire[device] = gens.entire
+        per_device_gens.multi_entire.extend(gens.multi_entire)
         per_device_gens.json_fragment[device] = gens.json_fragment
         per_device_gens.ref[device] = gens.ref
     return per_device_gens
