@@ -87,17 +87,17 @@ opt_hw = Arg(
 opt_indent = Arg("--indent", default="  ", help="Symbols to indent blocks with")
 
 opt_allowed_gens = Arg(
-    "-g", "--allowed-gens", type=valid_string_list, help="Comma-separated list of generator classes or tags to run"
+    "-g", "--allowed-gens", type=valid_string_list, help="Comma-separated list of generator names or tags to run"
 )
 
 opt_excluded_gens = Arg(
-    "-G", "--excluded-gens", type=valid_string_list, help="Comma-separated list of generator classes or tags to skip"
+    "-G", "--excluded-gens", type=valid_string_list, help="Comma-separated list of generator names or tags to skip"
 )
 
 opt_force_enabled = Arg(
     "--force-enabled",
     type=valid_string_list,
-    help="Comma-separated list of generator classes or tags, for which the DISABLED tag should be ignored",
+    help="Comma-separated list of generator names or tags for which to ignore the DISABLED tag",
 )
 
 opt_generators_context = Arg("--generators_context", type=str, default=None, help=argparse.SUPPRESS)

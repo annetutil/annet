@@ -72,6 +72,10 @@ class BaseGenerator:
     def supports_device(self, device: Device) -> bool:  # pylint: disable=unused-argument
         return True
 
+    def get_source_class(self) -> type[BaseGenerator]:
+        """Return the author-defined class for descriptions and tracing."""
+        return type(self)
+
     @classmethod
     def get_name(cls) -> str:
         return cls.__name__

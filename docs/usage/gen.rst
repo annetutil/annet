@@ -54,6 +54,66 @@ These dependencies are checked when ``--required-packages-check`` is enabled.
             return "systemctl restart ntpd"
 
 
+MultiEntire
+----------------------
+
+Use ``MultiEntire`` when several files share the same generation logic.
+Register one instance in ``get_generators``. Annet calls ``paths(device)`` for
+each device. Inside ``paths()``, you can inspect the device's hostname, hardware
+or interfaces to choose file paths and parameters. Yield nothing to skip a device.
+
+In this example, ``paths()`` checks ``device.hw.PC`` and looks up services by
+``device.hostname``. On ``host1`` it generates web and DNS configs. On ``host2``
+it generates only the web config, using port 8080.
+
+.. code-block:: python
+
+    from annet.generators import MultiEntire
+
+
+    class Services(MultiEntire):
+        TAGS = ["services"]
+        ENSURE_END_NEWLINE = True
+        SERVICES = {
+            "host1": {"web": 80, "dns": 53},
+            "host2": {"web": 8080},
+        }
+
+        def paths(self, device):
+            if not device.hw.PC:
+                return
+            for name, port in self.SERVICES.get(device.hostname, {}).items():
+                yield f"/etc/{name}.conf", {"name": name, "port": port}
+
+        def run(self, device, name, port):
+            yield f"host={device.hostname}"
+            yield f"port={port}"
+
+        def reload(self, device, name, port):
+            return f"systemctl reload {name}"
+
+
+    def get_generators(storage):
+        return [Services(storage)]
+
+For each ``(path, params)`` pair, Annet passes the same device and unpacks
+``params`` as keyword arguments to ``run`` and the optional ``reload``.
+For ``host2``, Annet calls ``run(device, name="web", port=8080)``.
+
+``MultiEntire`` and ``Entire`` share template helpers and settings through ``BaseEntire``.
+Annet creates one ``Entire`` generator per file, named ``ClassName:/full/path``.
+Each uses the parent's tags, priority, package requirements and safety settings.
+Use the parent name or a tag to select all its files.
+``annet show generators`` lists the parent. Supply a device to see the individual
+names you can use with ``-g``, ``-G`` and ``--force-enabled``. Copy the names as
+shown, since characters such as commas and spaces are percent-encoded.
+
+.. code-block:: bash
+
+    annet show generators host1
+    annet gen -g Services:/etc/web.conf host1
+    annet gen -g services -G Services:/etc/dns.conf host1
+
 
 JSON-fragment
 ----------------------

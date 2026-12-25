@@ -7,7 +7,7 @@ import os
 import re
 import textwrap
 from collections import OrderedDict as odict
-from collections.abc import Callable, Collection, Iterator
+from collections.abc import Iterator
 from types import ModuleType
 from typing import Any, FrozenSet, Iterable, List, Optional, TypeVar, Union, cast
 
@@ -43,7 +43,9 @@ from .annotate import AbstractAnnotateFormatter, annotate_formatter_connector
 from .base import BaseGenerator as BaseGenerator
 from .base import ParamsList as ParamsList
 from .base import TextGenerator as TextGenerator
+from .entire import BaseEntire as BaseEntire
 from .entire import Entire as Entire
+from .entire import MultiEntire as MultiEntire
 from .exceptions import (
     GeneratorError as GeneratorError,
 )
@@ -69,30 +71,37 @@ def get_list(args: ShowGeneratorsOptions) -> dict[str, dict[str, Any]]:
     if args.generators_context is not None:
         os.environ["ANN_GENERATORS_CONTEXT"] = args.generators_context
     return {
-        cls.__class__.__name__: {
+        cls.get_name(): {
             "type": cls.TYPE,
             "tags": set(cls.TAGS),
-            "description": get_description(cls.__class__),
+            "description": get_description(cls.get_source_class()),
         }
         for cls in _get_generators(get_context()["generators"], None)
     }
 
 
-def get_description(gen_cls: type[BaseGenerator]) -> str:
+def get_description(gen_cls: type[BaseGenerator], name: str | None = None) -> str:
     return textwrap.dedent(
         " ".join(
             [
                 (gen_cls.__doc__ or ""),
-                ("Disabled. Use '-g %s' to enable" % gen_cls.__name__ if DISABLED_TAG in gen_cls.TAGS else ""),
+                (
+                    "Disabled. Use '-g %s' to enable" % (name or gen_cls.__name__)
+                    if DISABLED_TAG in gen_cls.TAGS
+                    else ""
+                ),
             ]
         )
     ).strip()
 
 
 def validate_genselect(gens: GenSelectOptions, all_classes: Iterable[BaseGenerator]) -> None:
+    _validate_aliases(gens, {alias for cls in all_classes for alias in cls.get_aliases()})
+
+
+def _validate_aliases(gens: GenSelectOptions, all_aliases: set[str]) -> None:
     logger = get_logger()
     unknown_err = "Unknown generator alias %s"
-    all_aliases = {alias for cls in all_classes for alias in cls.get_aliases()}
     for gen_set in (gens.allowed_gens, gens.force_enabled):
         for alias in set(gen_set or ()) - all_aliases:
             logger.error(unknown_err, alias)
@@ -107,24 +116,67 @@ class Generators:
     entire: List[Entire] = dataclasses.field(default_factory=list)
     ref: List[RefGenerator] = dataclasses.field(default_factory=list)
     json_fragment: List[JSONFragment] = dataclasses.field(default_factory=list)
+    # Unexpanded registrations are only present when listing without a device.
+    multi_entire: list[MultiEntire] = dataclasses.field(default_factory=list)
 
 
 def build_generators(storage: Storage, gens: GenSelectOptions, device: Optional[Device] = None) -> Generators:
     """Return generators that meet the gens filter conditions."""
+    return build_generators_for_devices(storage, gens, [device])[device]
+
+
+def build_generators_for_devices(
+    storage: Storage, gens: GenSelectOptions, devices: Iterable[Device | None]
+) -> dict[Device | None, Generators]:
+    """Validate selectors across devices, since a file may exist on only one of them."""
     if gens.generators_context is not None:
         os.environ["ANN_GENERATORS_CONTEXT"] = gens.generators_context
-    all_generators = _get_generators(get_context()["generators"], storage, device)
-    ref_generators = _get_ref_generators(get_context()["generators"], storage, device)
-    validate_genselect(gens, all_generators)
-    classes = list(select_generators(gens, all_generators))
-    classes.sort(key=lambda x: x.get_name())
+    module_paths = get_context()["generators"]
+    aliases: set[str] = set()
+    result = {}
+    for device in devices:
+        registered = _get_generators(module_paths, storage, device)
+        selected = _select_for_device(registered, gens, device, aliases)
+        ref_generators = _get_ref_generators(module_paths, storage, device)
+        result[device] = _group_generators(selected, ref_generators)
+    _validate_aliases(gens, aliases)
+    return result
+
+
+def _select_for_device(
+    registered: Iterable[BaseGenerator], gens: GenSelectOptions, device: Device | None, aliases: set[str]
+) -> Iterator[BaseGenerator]:
+    requested = gens.allowed_gens or gens.force_enabled or ()
+    for gen in registered:
+        aliases.update(gen.get_aliases())
+        selected = _is_selected(gens, gen)
+        if device is None or not isinstance(gen, MultiEntire):
+            if selected:
+                yield gen
+            continue
+
+        # A child can be requested directly, even if the parent is disabled.
+        if not selected and not any(name.startswith(f"{gen.get_name()}:") for name in requested):
+            continue
+        try:
+            children = list(gen.expand(device))
+        except NotSupportedDevice:
+            continue
+        for child in children:
+            aliases.update(child.get_aliases())
+        yield from select_generators(gens, children)
+
+
+def _group_generators(selected: Iterable[BaseGenerator], ref_generators: list[RefGenerator]) -> Generators:
+    classes = sorted(selected, key=lambda x: x.get_name())
     partial = cast(List[PartialGenerator], [obj for obj in classes if obj.TYPE == "PARTIAL"])
-    entire = cast(List[Entire], [obj for obj in classes if obj.TYPE == "ENTIRE"])
+    entire = [obj for obj in classes if isinstance(obj, Entire)]
     entire.sort(key=lambda x: x.prio, reverse=True)
     json_fragment = cast(List[JSONFragment], [obj for obj in classes if obj.TYPE == "JSON_FRAGMENT"])
     return Generators(
         partial=partial,
         entire=entire,
+        multi_entire=[obj for obj in classes if isinstance(obj, MultiEntire)],
         json_fragment=json_fragment,
         ref=ref_generators,
     )
@@ -365,7 +417,7 @@ def _run_entire_generator(gen: "Entire", device: "Device") -> GeneratorEntireRes
 
     assert pm.last_result is not None  # set when the GeneratorPerfMesurer context exits
     return GeneratorEntireResult(
-        name=gen.__class__.__name__,
+        name=gen.get_name(),
         tags=gen.TAGS,
         path=path,
         output=gen_output,
@@ -377,7 +429,7 @@ def _run_entire_generator(gen: "Entire", device: "Device") -> GeneratorEntireRes
 
 
 def _make_generator_ctx(gen: BaseGenerator) -> str:
-    return "%s.[%s]" % (gen.__module__, gen.__class__.__name__)
+    return "%s.[%s]" % (gen.get_source_class().__module__, gen.get_name())
 
 
 _JSON_FRAGMENT_ACL_PARAMS_SCHEME = {
@@ -503,24 +555,20 @@ def _get_ref_generators(module_paths: List[str], storage: Storage, device: Optio
     return res_generators
 
 
-def select_generators(gens: GenSelectOptions, classes: Iterable[BaseGenerator]) -> Iterator[BaseGenerator]:
-    def contains(obj: BaseGenerator, where: Collection[str] | None) -> bool:
-        if where:
-            return bool(obj.get_aliases().intersection(where))
+def _is_selected(gens: GenSelectOptions, gen: BaseGenerator) -> bool:
+    if isinstance(gen, RefGenerator):
         return False
-
-    def has(cls: BaseGenerator, what: str) -> bool:
-        return what in cls.TAGS
-
-    flts: list[Callable[[BaseGenerator], bool]] = [lambda c: not isinstance(c, RefGenerator)]
+    aliases = gen.get_aliases()
+    if gens.excluded_gens and not aliases.isdisjoint(gens.excluded_gens):
+        return False
     if gens.allowed_gens:
-        flts.append(lambda c: contains(c, gens.allowed_gens))
-    elif gens.force_enabled:
-        flts.append(lambda c: not has(c, DISABLED_TAG) or contains(c, gens.force_enabled))
-    elif not gens.ignore_disabled:
-        flts.append(lambda c: not has(c, DISABLED_TAG))
+        return not aliases.isdisjoint(gens.allowed_gens)
+    if DISABLED_TAG not in gen.TAGS:
+        return True
+    if gens.force_enabled:
+        return not aliases.isdisjoint(gens.force_enabled)
+    return gens.ignore_disabled
 
-    if gens.excluded_gens:
-        flts.append(lambda c: not contains(c, gens.excluded_gens))
 
-    return filter(lambda x: all(f(x) for f in flts), classes)
+def select_generators(gens: GenSelectOptions, classes: Iterable[BaseGenerator]) -> Iterator[BaseGenerator]:
+    return (gen for gen in classes if _is_selected(gens, gen))
